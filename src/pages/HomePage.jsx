@@ -6,9 +6,10 @@ import { motion } from 'framer-motion';
 import SEO from '../components/SEO';
 import BubbleMenu from '../components/Bubblemenu';
 import ContactForm from '../components/ContactForm';
-import ProjectCard from '../components/ProjectCard';
 import { projects } from '../data/projects';
 import useReveal from '../hooks/useReveal';
+import { Coverflow } from '../components/CrazyFX';
+import { useScramble, useMagnetic, useScrollVelocity } from '../hooks/useCrazy';
 
 // three.js hero emblem, split into its own chunk and only fetched when the
 // homepage renders; the SVG rings below stay as the instant fallback.
@@ -81,6 +82,9 @@ function SplitHeading({ text }) {
 
 export default function HomePage() {
   useReveal();
+  useScramble();
+  useMagnetic();
+  useScrollVelocity();
   const glowRef = useRef(null);
 
   // The cursor glow is meaningless without a mouse and costs a listener plus a
@@ -261,7 +265,7 @@ export default function HomePage() {
 
         <section className="section-pad" id="services">
           <div className="section-head">
-            <span className="tag" data-reveal="left">What we build</span>
+            <span className="tag" data-reveal="left" data-scramble="What we build">What we build</span>
             <SplitHeading text="Six disciplines, one team." />
             <p data-reveal="up" style={{ '--d': '.15s' }}>No handoffs between agencies. The person who scopes the work writes the code and ships it.</p>
           </div>
@@ -277,23 +281,19 @@ export default function HomePage() {
           </div>
         </section>
 
-        <section className="work-teaser">
-          <span className="tag" data-reveal="up">Recent Work</span>
+        <section className="work-teaser" onPointerMove={e => { const r = e.currentTarget.getBoundingClientRect(); e.currentTarget.style.setProperty('--sx', (e.clientX - r.left) + 'px'); e.currentTarget.style.setProperty('--sy', (e.clientY - r.top) + 'px'); }}>
+          <span className="tag" data-reveal="up" data-scramble="Recent Work">Recent Work</span>
           <SplitHeading text="Products shipped, not mockups." />
           <p data-reveal="up" style={{ '--d': '.15s' }}>From AI-powered SaaS platforms to custom ERPs, explore the detailed case studies of systems we've engineered end-to-end.</p>
           {/* Show real work here, not just a heading and a link: the first
               three projects from the same data the /work page renders. */}
-          <div className="home-work-grid">
-            {projects.slice(0, 3).map((project, i) => (
-              <ProjectCard key={project.title} project={project} revealDelay={i * 0.1} />
-            ))}
-          </div>
+          <Coverflow projects={projects} />
           <Link to="/work" className="btn-primary" data-reveal="scale"><span>Explore Full Portfolio →</span></Link>
         </section>
 
         <section className="section-pad">
           <div className="section-head">
-            <span className="tag" data-reveal="left">Why Tech Yantra</span>
+            <span className="tag" data-reveal="left" data-scramble="Why Tech Yantra">Why Tech Yantra</span>
             <SplitHeading text="One builder. Zero relay." />
           </div>
           <div className="why-grid">
@@ -348,7 +348,7 @@ export default function HomePage() {
 
         <section className="section-pad" id="pricing">
           <div className="section-head">
-            <span className="tag" data-reveal="left">Engagement models</span>
+            <span className="tag" data-reveal="left" data-scramble="Engagement models">Engagement models</span>
             <SplitHeading text="Scoped to how you want to work." />
           </div>
           <div className="pricing-grid">
@@ -367,7 +367,7 @@ export default function HomePage() {
         <section className="section-pad" id="contact">
           <div className="contact-wrap">
             <div>
-              <span className="tag" data-reveal="left">Get in touch</span>
+              <span className="tag" data-reveal="left" data-scramble="Get in touch">Get in touch</span>
               <SplitHeading text="Tell us what you're building." />
               <p data-reveal="up" style={{ '--d': '.15s' }}>Share a few details and you'll hear back within one business day with next steps and a rough scope.</p>
               <div className="contact-info" data-reveal="up" style={{ '--d': '.25s' }}>

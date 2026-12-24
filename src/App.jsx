@@ -8,6 +8,7 @@ import NotFoundPage from "./pages/NotFoundPage";
 import WhatsAppButton from "./components/WhatsAppButton";
 import ScrollToTop from "./components/ScrollToTop";
 import ErrorBoundary from "./components/ErrorBoundary";
+import { Preloader, PointerFX } from "./components/CrazyFX";
 
 const Antigravity = lazy(() => import("./components/Antigravity"));
 
@@ -25,6 +26,9 @@ function App() {
 
   return (
     <HelmetProvider>
+      <Preloader />
+      <PointerFX />
+      <div className="noise-overlay" aria-hidden="true" />
       <ScrollToTop />
       <motion.div className="scroll-progress" style={{ scaleX: progress }} aria-hidden="true" />
 

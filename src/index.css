@@ -609,7 +609,7 @@ footer { border-top: 1px solid var(--border); padding: 70px 48px 32px; }
 
 /* Animated gradient on the hero accent word */
 .hero h1 .grad {
-  background: linear-gradient(90deg, var(--primary), #ff7a3c, var(--secondary), var(--primary));
+  background: linear-gradient(90deg, var(--primary), #8f040e, var(--secondary), var(--primary));
   background-size: 220% 100%;
   -webkit-background-clip: text; background-clip: text; color: transparent;
   animation: grad-slide 5s ease-in-out infinite;
@@ -695,3 +695,98 @@ footer { border-top: 1px solid var(--border); padding: 70px 48px 32px; }
 }
 .contact-wrap .tag { font-family: var(--mono); font-size: 12px; color: var(--primary); letter-spacing: .15em; text-transform: uppercase; display: block; margin-bottom: 16px; }
 .contact-wrap h2 { font-family: var(--display); font-size: clamp(30px, 3.6vw, 46px); font-weight: 700; letter-spacing: -.01em; line-height: 1.1; margin-bottom: 18px; }
+
+/* ============================================================ CRAZY MODE 2
+   Preloader, pointer trail, coverflow showcase, scramble tags, magnetic
+   buttons, scroll-velocity type, dark-section spotlight, film grain. */
+
+/* --- Preloader --- */
+.preloader {
+  position: fixed; inset: 0; z-index: 500; background: #0a0a0a; color: #fff;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+  clip-path: inset(0 0 0 0); transition: clip-path .45s cubic-bezier(.7,0,.2,1);
+}
+.preloader.leaving { clip-path: inset(0 0 100% 0); }
+.preloader-word { font-family: var(--display); font-weight: 800; letter-spacing: .04em; font-size: clamp(30px, 8vw, 64px); display: flex; overflow: hidden; }
+.preloader-word span { display: inline-block; transform: translateY(110%); animation: pre-rise .55s cubic-bezier(.2,.9,.25,1) forwards; animation-delay: calc(var(--i) * 45ms); }
+.preloader-word span:nth-child(-n+4) { color: var(--primary); }
+@keyframes pre-rise { to { transform: none; } }
+.preloader-sub { font-family: var(--mono); font-size: 11px; letter-spacing: .5em; color: rgba(255,255,255,.6); opacity: 0; animation: pre-fade .5s ease .45s forwards; }
+@keyframes pre-fade { to { opacity: 1; } }
+.preloader-bar { width: min(240px, 60vw); height: 2px; background: rgba(255,255,255,.15); overflow: hidden; border-radius: 2px; }
+.preloader-bar span { display: block; height: 100%; width: 100%; background: var(--primary); transform-origin: 0 50%; animation: pre-bar .9s cubic-bezier(.6,0,.3,1) forwards; }
+@keyframes pre-bar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+/* --- Pointer trail + grain --- */
+.pointer-fx { position: fixed; inset: 0; z-index: 250; pointer-events: none; }
+.noise-overlay {
+  position: fixed; inset: -50%; z-index: 240; pointer-events: none; opacity: .035;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: grain 7s steps(8) infinite;
+}
+@keyframes grain {
+  0%,100% { transform: translate(0,0); } 25% { transform: translate(-2%,3%); }
+  50% { transform: translate(3%,-2%); } 75% { transform: translate(-3%,-3%); }
+}
+
+/* --- Coverflow showcase --- */
+.coverflow-wrap { max-width: 1100px; margin: 8px auto 36px; }
+.coverflow {
+  position: relative; height: 520px; perspective: 1200px;
+  touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none;
+}
+.coverflow:active { cursor: grabbing; }
+.coverflow-slide {
+  position: absolute; top: 50%; left: 50%; width: min(400px, 84vw);
+  transition: transform .65s cubic-bezier(.2,.85,.25,1), opacity .65s ease;
+  will-change: transform, opacity;
+}
+.coverflow-slide .project-card { height: 100%; }
+.coverflow-slide [data-reveal] { opacity: 1; transform: none; transition: none; }
+.coverflow-nav { display: flex; align-items: center; justify-content: center; gap: 22px; margin-top: 6px; }
+.cf-btn {
+  width: 46px; height: 46px; border-radius: 50%; border: 1px solid rgba(255,255,255,.35);
+  background: rgba(255,255,255,.06); color: #fff; font-size: 18px; cursor: pointer;
+  transition: background .25s, transform .25s cubic-bezier(.34,1.56,.64,1);
+}
+.cf-btn:hover { background: var(--primary); border-color: var(--primary); transform: scale(1.1); }
+.cf-btn:active { transform: scale(.92); }
+.cf-dots { display: flex; gap: 9px; }
+.cf-dot { width: 9px; height: 9px; border-radius: 999px; border: none; padding: 0; background: rgba(255,255,255,.3); cursor: pointer; transition: all .35s cubic-bezier(.2,.8,.2,1); }
+.cf-dot.on { width: 30px; background: var(--primary); }
+.cf-hint { font-family: var(--mono); font-size: 10px; letter-spacing: .3em; text-transform: uppercase; color: rgba(255,255,255,.45); margin: 14px auto 0; animation: hint-pulse 2.4s ease-in-out infinite; }
+@media (max-width: 600px) { .coverflow { height: 500px; } }
+
+/* --- Dark section spotlight + clip reveal --- */
+.work-teaser::before {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(520px circle at var(--sx, 50%) var(--sy, 30%), rgba(227,6,19,.22), transparent 65%);
+  transition: opacity .4s;
+}
+.work-teaser { border-radius: 44px 44px 0 0; }
+@media (max-width: 600px) { .work-teaser { border-radius: 30px 30px 0 0; padding: 80px 20px; } }
+
+/* --- Scroll-velocity type --- */
+.kinetic-track, .marquee-track { skew: var(--vel-skew, 0deg) 0deg; scale: 1 var(--vel-scale, 1); }
+
+/* Magnetic buttons keep their shine; transform driven by JS on desktop */
+.btn-primary { will-change: transform; }
+
+/* Scramble tags keep mono width steady while decoding */
+[data-scramble] { font-variant-numeric: tabular-nums; }
+
+@media (prefers-reduced-motion: reduce) {
+  .preloader, .pointer-fx, .noise-overlay { display: none !important; }
+  .coverflow-slide { transition: none; }
+  .kinetic-track, .marquee-track { skew: none; scale: none; }
+}
+
+/* Anti-template polish: real content readable, editorial asymmetry */
+.work-teaser .project-desc { color: var(--text-dim); }
+.work-teaser .project-title { color: var(--text); }
+.coverflow { height: 470px; }
+@media (min-width: 901px) {
+  .services-grid .service-card:nth-child(3n+2) { transform: translateY(26px); }
+  .services-grid .service-card:nth-child(3n+2)[data-reveal]:not(.in) { transform: translateY(72px); }
+  .section-head { margin-left: 0; }
+}
