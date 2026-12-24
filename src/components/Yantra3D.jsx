@@ -1,6 +1,7 @@
-import { Canvas, useFrame } from '@react-three/fiber';
+import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
+import logoUrl from '../assets/logo.png';
 
 /**
  * Interactive 3D hero emblem: a wireframe torus-knot "yantra" with a solid
@@ -23,7 +24,21 @@ const INK = '#111111';
 
 function Emblem({ dragRef, tiltRef, reduced }) {
   const group = useRef(null);
+  const spin = useRef(null);
+  const badge = useRef(null);
   const knot = useRef(null);
+  const invalidate = useThree(s => s.invalidate);
+
+  // Khushi's actual Y-mark, exactly as supplied — never redrawn. It sits
+  // at the centre of the emblem and stays upright/readable while the
+  // wireframe instrument spins around it.
+  const logoTexture = useMemo(() => {
+    const tex = new THREE.TextureLoader().load(logoUrl, () => invalidate());
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = 8;
+    return tex;
+  }, [invalidate]);
+  useEffect(() => () => logoTexture.dispose(), [logoTexture]);
   const ringA = useRef(null);
   const ringB = useRef(null);
   const nodes = useRef(null);
@@ -50,8 +65,16 @@ function Emblem({ dragRef, tiltRef, reduced }) {
       velocity.current = THREE.MathUtils.lerp(velocity.current, 0.35, dt * 1.4);
     }
 
+    if (spin.current) {
+      spin.current.rotation.y += velocity.current * dt;
+    }
+    if (badge.current) {
+      // Gentle sway only — the mark itself never spins away or mirrors.
+      badge.current.rotation.z = Math.sin(t * 0.6) * 0.03;
+      const bs = 1 + Math.sin(t * 1.1) * 0.015;
+      badge.current.scale.setScalar(bs);
+    }
     if (group.current) {
-      group.current.rotation.y += velocity.current * dt;
       // Scroll parallax: emblem leans back and drifts up as hero leaves.
       // Device tilt (gyroscope) or pointer position adds a lean on top, so
       // the emblem feels held in the hand, not pasted on the page.
@@ -82,19 +105,13 @@ function Emblem({ dragRef, tiltRef, reduced }) {
 
   return (
     <group ref={group} rotation={[0.18, 0, 0]}>
+      {/* Everything that spins lives in here; the logo badge below sits
+          outside it so the mark stays upright while this rotates. */}
+      <group ref={spin}>
       {/* Wireframe knot — the "instrument" */}
       <mesh ref={knot}>
         <torusKnotGeometry args={[1.15, 0.34, 180, 24]} />
         <meshBasicMaterial color={RED} wireframe transparent opacity={0.55} />
-      </mesh>
-      {/* Solid core */}
-      <mesh>
-        <icosahedronGeometry args={[0.52, 0]} />
-        <meshStandardMaterial color={INK} roughness={0.35} metalness={0.55} flatShading />
-      </mesh>
-      <mesh>
-        <icosahedronGeometry args={[0.56, 0]} />
-        <meshBasicMaterial color={RED} wireframe transparent opacity={0.8} />
       </mesh>
       {/* Orbit rings */}
       <mesh ref={ringA} rotation={[Math.PI / 2.35, 0, 0]}>
@@ -118,6 +135,27 @@ function Emblem({ dragRef, tiltRef, reduced }) {
           </mesh>
         ))}
       </group>
+      </group>
+      {/* Logo badge at the core: white disc + ink ring, her Y-mark on top.
+          Slightly forward of centre so the wireframe reads as orbiting
+          behind/around it instead of scribbling over the mark. */}
+      <group ref={badge} position={[0, 0, 0.38]}>
+        {/* depthTest off + renderOrder: the badge is the coin at the centre
+            of the instrument — always clean and readable, wireframe and
+            orbit rings pass behind it instead of scribbling over the mark. */}
+        <mesh renderOrder={10}>
+          <circleGeometry args={[0.74, 64]} />
+          <meshBasicMaterial color="#ffffff" transparent opacity={1} depthTest={false} />
+        </mesh>
+        <mesh renderOrder={11}>
+          <torusGeometry args={[0.74, 0.016, 10, 96]} />
+          <meshBasicMaterial color={INK} transparent opacity={0.85} depthTest={false} />
+        </mesh>
+        <mesh position={[0, 0, 0.02]} renderOrder={12}>
+          <planeGeometry args={[1.28, 1.28]} />
+          <meshBasicMaterial map={logoTexture} transparent toneMapped={false} depthTest={false} />
+        </mesh>
+      </group>
       <ambientLight intensity={0.9} />
       <directionalLight position={[4, 5, 6]} intensity={2.2} />
       <pointLight position={[-5, -3, 4]} intensity={18} color={RED} />
@@ -133,7 +171,10 @@ export default function Yantra3D() {
   const [needsTiltPermission, setNeedsTiltPermission] = useState(
     () =>
       typeof DeviceOrientationEvent !== 'undefined' &&
-      typeof DeviceOrientationEvent.requestPermission === 'function'
+      typeof DeviceOrientationEvent.requestPermission === 'function' &&
+      // Only phones/tablets: desktop Chrome also exposes the API, and
+      // "tilt your phone" on a laptop screen looks broken.
+      window.matchMedia('(pointer: coarse)').matches
   );
   const [inView, setInView] = useState(true);
   const [tabVisible, setTabVisible] = useState(
