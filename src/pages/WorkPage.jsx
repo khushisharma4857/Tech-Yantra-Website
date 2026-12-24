@@ -1,25 +1,14 @@
-import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import SEO from '../components/SEO';
-import { gsap } from 'gsap';
 import BubbleMenu from '../components/Bubblemenu';
 
 import { projects } from '../data/projects';
+import ProjectCard from '../components/ProjectCard';
+import useReveal from '../hooks/useReveal';
 
 export default function WorkPage() {
-  useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-
-    const ctx = gsap.context(() => {
-      gsap.fromTo(
-        '.project-card',
-        { opacity: 0, y: 40 },
-        { opacity: 1, y: 0, duration: 0.6, stagger: 0.1, ease: 'power3.out', delay: 0.2 }
-      );
-    });
-    return () => ctx.revert();
-  }, []);
+  useReveal();
 
   return (
     <motion.div
@@ -50,29 +39,8 @@ export default function WorkPage() {
       </header>
 
       <main id="main-content" className="work-grid">
-        {projects.map(project => (
-          <article key={project.title} className={`project-card ${project.alt ? 'is-alt' : ''}`}>
-            <div className="project-card-head">
-              <span className="project-tag">{project.tag}</span>
-              <svg className="project-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                {project.icon}
-              </svg>
-            </div>
-
-            <div className="project-card-body">
-              <h2 className="project-title">{project.title}</h2>
-              <p className="project-desc">{project.desc}</p>
-
-              <div className="project-stack">
-                <span className="project-stack-label">{project.stackLabel || 'Built with'}</span>
-                <ul>
-                  {project.stack.map(tech => (
-                    <li key={tech}>{tech}</li>
-                  ))}
-                </ul>
-              </div>
-            </div>
-          </article>
+        {projects.map((project, i) => (
+          <ProjectCard key={project.title} project={project} headingLevel={2} revealDelay={(i % 3) * 0.1} />
         ))}
       </main>
 

@@ -247,7 +247,12 @@ const Antigravity = props => {
       // ~9x the pixels for a decorative background nobody looks at directly.
       dpr={[1, 1.5]}
       frameloop={isVisible ? 'always' : 'never'}
-      gl={{ antialias: false, powerPreference: 'low-power' }}
+      // alpha + a fully transparent clear colour are load-bearing: without
+      // them the WebGL canvas is opaque black, and since this layer is
+      // fixed behind the whole page, every transparent section (hero, why,
+      // contact, footer) rendered black text on a black background.
+      gl={{ antialias: false, powerPreference: 'low-power', alpha: true }}
+      onCreated={({ gl }) => gl.setClearColor(0x000000, 0)}
     >
       <AntigravityInner {...props} />
     </Canvas>
