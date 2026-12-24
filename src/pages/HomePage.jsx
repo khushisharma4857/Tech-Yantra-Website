@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -8,6 +8,11 @@ import BubbleMenu from '../components/Bubblemenu';
 import ContactForm from '../components/ContactForm';
 import ProjectCard from '../components/ProjectCard';
 import { projects } from '../data/projects';
+import useReveal from '../hooks/useReveal';
+
+// three.js hero emblem, split into its own chunk and only fetched when the
+// homepage renders; the SVG rings below stay as the instant fallback.
+const Yantra3D = lazy(() => import('../components/Yantra3D'));
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -47,7 +52,35 @@ const PRICING = [
   { tier: 'Consulting', amt: 'Hourly', small: '/ advisory', desc: 'Architecture reviews, audits, and unblocking.', features: ['Technical audits', 'AI-integration strategy', 'Code & QA review', 'No minimum commitment'], btn: 'Book a session', featured: false }
 ];
 
+// Manifesto copy split into words for the scroll-scrubbed highlight. The
+// wording is unchanged from the previous paragraph; accents preserved.
+const MANIFESTO = [
+  ['A', 0], ['yantra', 1], ['is', 0], ['an', 0], ['instrument', 0],
+  ['engineered', 0], ['for', 0], ['exactly', 0], ['one', 0], ['purpose.', 0],
+  ["That's", 0], ['the', 0], ['standard', 0], ['we', 0], ['build', 0], ['to', 0],
+  ['—', 0], ['software', 0], ['shaped', 0], ['around', 0], ['your', 0],
+  ['business,', 0], ['not', 0], ['bent', 0], ['to', 0], ['fit', 0],
+  ["someone", 0], ["else's", 0], ['template.', 0], ['One', 0], ['founder.', 0],
+  ['One', 0], ['codebase.', 0], ['One', 0], ['outcome:', 0], ['work', 0],
+  ['that', 0], ['runs', 0], ['the', 0], ['way', 0], ['you', 1], ['actually', 0],
+  ['run.', 0]
+];
+
+/** Heading whose words rise in one by one when scrolled into view. */
+function SplitHeading({ text }) {
+  return (
+    <h2 className="split-head" data-reveal="words">
+      {text.split(' ').map((word, i) => (
+        <span key={i} className="w-wrap">
+          <span className="w" style={{ '--i': i }}>{word}&nbsp;</span>
+        </span>
+      ))}
+    </h2>
+  );
+}
+
 export default function HomePage() {
+  useReveal();
   const glowRef = useRef(null);
 
   // The cursor glow is meaningless without a mouse and costs a listener plus a
@@ -80,7 +113,7 @@ export default function HomePage() {
       if (prefersReducedMotion) {
         // Land everything in its final state: these elements start hidden in
         // CSS, so skipping the tweens without this would leave blank sections.
-        gsap.set('.reveal', { opacity: 1, y: 0 });
+        gsap.set('.reveal, .manifesto-word', { opacity: 1, y: 0 });
         document.querySelectorAll('.count').forEach(el => {
           el.innerText = el.getAttribute('data-target');
         });
@@ -96,59 +129,44 @@ export default function HomePage() {
         .from('.hero-stats .stat', { opacity: 0, y: 16, stagger: 0.1, duration: 0.5 }, '-=.3')
         .from('.yantra-wrap', { opacity: 0, scale: 0.8, duration: 1, ease: 'power2.out' }, '-=1');
 
-      // svgOrigin pins rotation to the viewBox coordinate (250,250) — the true
-      // centre of the emblem. The previous CSS transform-origin resolved
-      // against the group's own bounding box, so the outer ring orbited off
-      // centre and clipped outside the viewport.
-      gsap.to('#ring-outer', { rotation: 360, duration: 60, repeat: -1, ease: 'none', svgOrigin: '250 250' });
-      gsap.to('#ring-mid', { rotation: -360, duration: 40, repeat: -1, ease: 'none', svgOrigin: '250 250' });
-      gsap.to('#ring-inner', { rotation: 360, duration: 22, repeat: -1, ease: 'none', svgOrigin: '250 250' });
+      // Counters: IntersectionObserver, not ScrollTrigger — phone browser
+      // chrome resizing the viewport made trigger positions drift.
+      const counterIO = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+          if (!entry.isIntersecting) return;
+          counterIO.unobserve(entry.target);
+          const el = entry.target;
+          const target = +el.getAttribute('data-target');
+          const counter = { value: 0 };
+          gsap.to(counter, {
+            value: target, duration: 1.6, ease: 'power2.out',
+            onUpdate: () => { el.innerText = Math.floor(counter.value); },
+            onComplete: () => { el.innerText = target; }
+          });
+        });
+      }, { threshold: 0.4 });
+      document.querySelectorAll('.count').forEach(el => counterIO.observe(el));
 
-      document.querySelectorAll('.count').forEach(el => {
-        const target = +el.getAttribute('data-target');
-        ScrollTrigger.create({
-          trigger: el, start: 'top 90%', once: true,
-          onEnter: () => {
-            // Animate a plain object and write floored values, then pin the
-            // exact target on complete. Tweening innerText directly let the
-            // displayed number drift from data-target (e.g. settling on a
-            // rounded value that did not match the stat).
-            const counter = { value: 0 };
-            gsap.to(counter, {
-              value: target, duration: 1.6, ease: 'power2.out',
-              onUpdate: () => { el.innerText = Math.floor(counter.value); },
-              onComplete: () => { el.innerText = target; }
-            });
+      // Manifesto: words light up one by one as you scroll through the
+      // sticky section. Scrubbed, so it tracks the finger on a phone.
+      const words = gsap.utils.toArray('.manifesto-word');
+      if (words.length) {
+        gsap.to(words, {
+          opacity: 1, stagger: 0.06, ease: 'none',
+          scrollTrigger: {
+            trigger: '.perspective-container',
+            start: 'top 75%', end: 'bottom 85%', scrub: 0.4
           }
         });
-      });
-
-      gsap.utils.toArray('.reveal').forEach(el => {
-        gsap.to(el, { opacity: 1, y: 0, duration: 0.9, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 85%' } });
-      });
-
-      gsap.utils.toArray('.service-card').forEach((card, i) => {
-        gsap.from(card, { opacity: 0, y: 40, duration: 0.7, delay: i * 0.05, ease: 'power3.out', scrollTrigger: { trigger: card, start: 'top 90%' } });
-      });
-
-      gsap.utils.toArray('.stack-layer').forEach((row, i) => {
-        gsap.from(row, { opacity: 0, x: -18, duration: 0.5, delay: i * 0.06, ease: 'power3.out', scrollTrigger: { trigger: row, start: 'top 92%' } });
-      });
-
-      gsap.utils.toArray('.price-card').forEach((card, i) => {
-        gsap.from(card, { opacity: 0, y: 40, duration: 0.7, delay: i * 0.08, ease: 'power3.out', scrollTrigger: { trigger: card, start: 'top 90%' } });
-      });
-
-      const textEl = document.getElementById('perspective-text');
-      const container = document.querySelector('.perspective-container');
-      if (textEl && container) {
-        ScrollTrigger.create({
-          trigger: container, start: 'top top', end: 'bottom bottom', scrub: true,
-          onUpdate: self => {
-            const ty = gsap.utils.interpolate(487, 0, self.progress);
-            textEl.style.transform = `rotateX(30deg) translateY(${ty}px) translateZ(10px)`;
-          }
-        });
+        gsap.fromTo('.perspective-text',
+          { rotateX: 14, scale: 0.96 },
+          {
+            rotateX: 0, scale: 1, ease: 'none',
+            scrollTrigger: {
+              trigger: '.perspective-container',
+              start: 'top 80%', end: 'center center', scrub: 0.4
+            }
+          });
       }
     });
 
@@ -158,10 +176,23 @@ export default function HomePage() {
     };
   }, []);
 
-  const handleCardMouseMove = e => {
-    const r = e.currentTarget.getBoundingClientRect();
-    e.currentTarget.style.setProperty('--mx', (e.clientX - r.left) + 'px');
-    e.currentTarget.style.setProperty('--my', (e.clientY - r.top) + 'px');
+  // 3D tilt + glare that follows the pointer. Mouse/pen only: on touch,
+  // pointermove is the scroll gesture, and hijacking it would fight the
+  // page scroll. Touch users get the reveal animation + press feedback.
+  const handleTilt = e => {
+    const el = e.currentTarget;
+    const r = el.getBoundingClientRect();
+    el.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+    el.style.setProperty('--my', (e.clientY - r.top) + 'px');
+    if (e.pointerType === 'touch') return;
+    const px = (e.clientX - r.left) / r.width - 0.5;
+    const py = (e.clientY - r.top) / r.height - 0.5;
+    el.style.setProperty('--ry', (px * 10).toFixed(2) + 'deg');
+    el.style.setProperty('--rx', (-py * 10).toFixed(2) + 'deg');
+  };
+  const resetTilt = e => {
+    e.currentTarget.style.setProperty('--rx', '0deg');
+    e.currentTarget.style.setProperty('--ry', '0deg');
   };
 
   return (
@@ -198,34 +229,13 @@ export default function HomePage() {
           <div className="hero-right">
             <div className="yantra-wrap">
               <div className="yantra-glow" aria-hidden="true" />
-              <svg viewBox="0 0 500 500" role="img" aria-label="Tech Yantra emblem: rotating rings labelled Web, AI, ERP, CRM and App around a central core.">
-                <g id="ring-outer">
-                  <circle cx="250" cy="250" r="220" stroke="#E30613" strokeWidth="1" opacity=".35" fill="none" strokeDasharray="2 8" />
-                  <g id="nodes-outer">
-                    {['WEB', 'AI', 'ERP', 'CRM', 'APP'].map((label, i) => {
-                      const angle = (i / 5) * Math.PI * 2;
-                      const r = 220;
-                      return (
-                        <g key={label}>
-                          <circle cx={250 + r * Math.cos(angle)} cy={250 + r * Math.sin(angle)} r="14" fill="#ffffff" stroke="#E30613" strokeWidth="1.2" />
-                          <text x={250 + r * Math.cos(angle)} y={250 + r * Math.sin(angle) + 3} textAnchor="middle" className="node-label" fontSize="8">{label}</text>
-                        </g>
-                      );
-                    })}
-                  </g>
-                </g>
-                <g id="ring-mid">
-                  <circle cx="250" cy="250" r="160" stroke="#111111" strokeWidth="1" opacity=".4" fill="none" />
-                </g>
-                <g id="ring-inner">
-                  <circle cx="250" cy="250" r="100" stroke="#E30613" strokeWidth="1.2" opacity=".55" fill="none" strokeDasharray="6 4" />
-                </g>
-                <polygon points="250,175 305,325 195,325" stroke="#111111" strokeWidth="1" fill="none" opacity=".5" />
-                <polygon points="250,325 305,175 195,175" stroke="#E30613" strokeWidth="1" fill="none" opacity=".5" />
-                <circle cx="250" cy="250" r="30" fill="#ffffff" stroke="#E30613" strokeWidth="1.5" />
-                <circle cx="250" cy="250" r="4" fill="#E30613" />
-                <text x="250" y="254" textAnchor="middle" className="node-label" fill="#E30613" fontSize="9">YANTRA</text>
-              </svg>
+              <Suspense fallback={<div className="yantra-loading" aria-hidden="true" />}>
+                <Yantra3D />
+              </Suspense>
+              {['WEB', 'AI', 'ERP', 'CRM', 'APP'].map((label, i) => (
+                <span key={label} className={`orbit-chip chip-${i}`} aria-hidden="true">{label}</span>
+              ))}
+              <span className="drag-hint" aria-hidden="true">⟲ drag to spin</span>
             </div>
           </div>
         </section>
@@ -241,25 +251,23 @@ export default function HomePage() {
         <div className="perspective-container">
           <div className="perspective-eyebrow"><span>scroll to read</span></div>
           <div className="perspective-sticky">
-            <div className="perspective-text" id="perspective-text">
-              A <span className="accent">yantra</span> is an instrument engineered for exactly one purpose.
-              That's the standard we build to — software shaped around your business,
-              not bent to fit someone else's template. One founder. One codebase.
-              One outcome: work that runs the way <span className="accent">you</span> actually run.
-              <div className="perspective-fade" aria-hidden="true" />
-            </div>
+            <p className="perspective-text">
+              {MANIFESTO.map(([word, accent], i) => (
+                <span key={i} className={`manifesto-word${accent ? ' accent' : ''}`}>{word} </span>
+              ))}
+            </p>
           </div>
         </div>
 
         <section className="section-pad" id="services">
-          <div className="section-head reveal">
-            <span className="tag">What we build</span>
-            <h2>Six disciplines, one team.</h2>
-            <p>No handoffs between agencies. The person who scopes the work writes the code and ships it.</p>
+          <div className="section-head">
+            <span className="tag" data-reveal="left">What we build</span>
+            <SplitHeading text="Six disciplines, one team." />
+            <p data-reveal="up" style={{ '--d': '.15s' }}>No handoffs between agencies. The person who scopes the work writes the code and ships it.</p>
           </div>
           <div className="services-grid">
-            {SERVICES.map(service => (
-              <div key={service.num} className="service-card" onMouseMove={handleCardMouseMove}>
+            {SERVICES.map((service, i) => (
+              <div key={service.num} className="service-card tilt" data-reveal="up" style={{ '--d': `${(i % 3) * 0.09}s` }} onPointerMove={handleTilt} onPointerLeave={resetTilt}>
                 <span className="service-num">{service.num}</span>
                 <svg className="service-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true">{service.icon}</svg>
                 <h3>{service.title}</h3>
@@ -270,28 +278,28 @@ export default function HomePage() {
         </section>
 
         <section className="work-teaser">
-          <span className="tag">Recent Work</span>
-          <h2>Products shipped, not mockups.</h2>
-          <p>From AI-powered SaaS platforms to custom ERPs, explore the detailed case studies of systems we've engineered end-to-end.</p>
+          <span className="tag" data-reveal="up">Recent Work</span>
+          <SplitHeading text="Products shipped, not mockups." />
+          <p data-reveal="up" style={{ '--d': '.15s' }}>From AI-powered SaaS platforms to custom ERPs, explore the detailed case studies of systems we've engineered end-to-end.</p>
           {/* Show real work here, not just a heading and a link: the first
               three projects from the same data the /work page renders. */}
           <div className="home-work-grid">
-            {projects.slice(0, 3).map(project => (
-              <ProjectCard key={project.title} project={project} />
+            {projects.slice(0, 3).map((project, i) => (
+              <ProjectCard key={project.title} project={project} revealDelay={i * 0.1} />
             ))}
           </div>
-          <Link to="/work" className="btn-primary"><span>Explore Full Portfolio →</span></Link>
+          <Link to="/work" className="btn-primary" data-reveal="scale"><span>Explore Full Portfolio →</span></Link>
         </section>
 
         <section className="section-pad">
-          <div className="section-head reveal">
-            <span className="tag">Why Tech Yantra</span>
-            <h2>One builder. Zero relay.</h2>
+          <div className="section-head">
+            <span className="tag" data-reveal="left">Why Tech Yantra</span>
+            <SplitHeading text="One builder. Zero relay." />
           </div>
           <div className="why-grid">
             <div className="why-list">
-              {WHY_POINTS.map(item => (
-                <div key={item.title} className="why-item">
+              {WHY_POINTS.map((item, i) => (
+                <div key={item.title} className="why-item" data-reveal="left" style={{ '--d': `${i * 0.08}s` }}>
                   <span className="mark" aria-hidden="true">→</span>
                   <div>
                     <h4>{item.title}</h4>
@@ -304,15 +312,15 @@ export default function HomePage() {
             {/* Replaces a decorative crosshair graphic that carried no
                 information. This shows the actual layers of a build and who
                 owns them, which is the claim the section is making. */}
-            <div className="stack-diagram">
+            <div className="stack-diagram tilt" data-reveal="right" onPointerMove={handleTilt} onPointerLeave={resetTilt}>
               <div className="stack-diagram-head">
                 <span className="stack-diagram-label">Typical build</span>
                 <h3>Every layer, one team</h3>
               </div>
 
               <ol className="stack-layers">
-                {STACK_LAYERS.map(row => (
-                  <li key={row.layer} className="stack-layer">
+                {STACK_LAYERS.map((row, i) => (
+                  <li key={row.layer} className="stack-layer" data-reveal="left" style={{ '--d': `${i * 0.07}s` }}>
                     <div className="stack-layer-main">
                       <span className="stack-layer-name">{row.layer}</span>
                       <span className="stack-layer-tech">{row.tech}</span>
@@ -330,14 +338,22 @@ export default function HomePage() {
           </div>
         </section>
 
+        <div className="kinetic" aria-hidden="true">
+          <div className="kinetic-track">
+            {Array(2).fill(['TECH YANTRA', 'SOFTWARE', 'AI PRODUCTS', 'ERP', 'CRM', 'AUTOMATION']).flat().map((w, i) => (
+              <span key={i} className={i % 2 ? 'outline' : 'solid'}>{w} ✦</span>
+            ))}
+          </div>
+        </div>
+
         <section className="section-pad" id="pricing">
-          <div className="section-head reveal">
-            <span className="tag">Engagement models</span>
-            <h2>Scoped to how you want to work.</h2>
+          <div className="section-head">
+            <span className="tag" data-reveal="left">Engagement models</span>
+            <SplitHeading text="Scoped to how you want to work." />
           </div>
           <div className="pricing-grid">
-            {PRICING.map(plan => (
-              <div key={plan.tier} className={`price-card ${plan.featured ? 'featured' : ''}`}>
+            {PRICING.map((plan, i) => (
+              <div key={plan.tier} className={`price-card tilt ${plan.featured ? 'featured' : ''}`} data-reveal="up" style={{ '--d': `${i * 0.1}s` }} onPointerMove={handleTilt} onPointerLeave={resetTilt}>
                 <span className="tier">{plan.tier}</span>
                 <div className="amt">{plan.amt}<small>{plan.small}</small></div>
                 <p className="desc">{plan.desc}</p>
@@ -350,11 +366,11 @@ export default function HomePage() {
 
         <section className="section-pad" id="contact">
           <div className="contact-wrap">
-            <div className="reveal">
-              <span className="tag">Get in touch</span>
-              <h2>Tell us what you're building.</h2>
-              <p>Share a few details and you'll hear back within one business day with next steps and a rough scope.</p>
-              <div className="contact-info">
+            <div>
+              <span className="tag" data-reveal="left">Get in touch</span>
+              <SplitHeading text="Tell us what you're building." />
+              <p data-reveal="up" style={{ '--d': '.15s' }}>Share a few details and you'll hear back within one business day with next steps and a rough scope.</p>
+              <div className="contact-info" data-reveal="up" style={{ '--d': '.25s' }}>
                 <div className="info-row">
                   <span className="label">Email</span>
                   <span className="val"><a href="mailto:info@techyantra.org">info@techyantra.org</a></span>

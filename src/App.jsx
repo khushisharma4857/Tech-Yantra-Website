@@ -1,6 +1,6 @@
 import { Suspense, lazy } from "react";
 import { Routes, Route, Navigate, useLocation } from "react-router-dom";
-import { AnimatePresence } from "framer-motion";
+import { AnimatePresence, motion, useScroll, useSpring } from "framer-motion";
 import { HelmetProvider } from "react-helmet-async";
 import HomePage from "./pages/HomePage";
 import WorkPage from "./pages/WorkPage";
@@ -13,10 +13,20 @@ const Antigravity = lazy(() => import("./components/Antigravity"));
 
 function App() {
   const location = useLocation();
+  // Scroll progress bar: spring-smoothed so it glides instead of jittering
+  // with every touch-scroll tick on a phone.
+  const { scrollYProgress } = useScroll();
+  const progress = useSpring(scrollYProgress, { stiffness: 120, damping: 28, mass: 0.4 });
+  // Phones get a lighter particle field instead of none at all — the
+  // background used to be display:none under 600px, which is part of why
+  // the site felt static on mobile.
+  const isSmallScreen =
+    typeof window !== "undefined" && window.matchMedia("(max-width: 600px)").matches;
 
   return (
     <HelmetProvider>
       <ScrollToTop />
+      <motion.div className="scroll-progress" style={{ scaleX: progress }} aria-hidden="true" />
 
       {/* Keyboard users can jump straight past the decorative background and
           nav into the page content. */}
@@ -30,7 +40,7 @@ function App() {
         <div className="antigravity-background" aria-hidden="true">
           <Suspense fallback={null}>
             <Antigravity
-              count={80}
+              count={isSmallScreen ? 42 : 80}
               magnetRadius={18}
               ringRadius={8}
               waveSpeed={1.2}
