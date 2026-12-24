@@ -9,7 +9,6 @@ import ContactForm from '../components/ContactForm';
 import { projects } from '../data/projects';
 import useReveal from '../hooks/useReveal';
 import { Coverflow } from '../components/CrazyFX';
-import LiveDemo from '../components/LiveDemo';
 import { useMagnetic, useScrollVelocity } from '../hooks/useCrazy';
 
 // three.js hero emblem, split into its own chunk and only fetched when the
@@ -311,14 +310,6 @@ export default function HomePage() {
           </div>
         </section>
 
-        <section className="section-pad demo-section" id="demo">
-          <div className="section-head">
-            <span className="tag" data-reveal="left">Don't take our word for it</span>
-            <SplitHeading text="Tap the software." />
-            <p data-reveal="up" style={{ '--d': '.15s' }}>A working miniature of a school ERP like the ones we ship. Switch modules, mark attendance, collect fees — this is what your office's day could feel like.</p>
-          </div>
-          <LiveDemo />
-        </section>
 
         <section className="work-teaser" onPointerMove={e => { const r = e.currentTarget.getBoundingClientRect(); e.currentTarget.style.setProperty('--sx', (e.clientX - r.left) + 'px'); e.currentTarget.style.setProperty('--sy', (e.clientY - r.top) + 'px'); }}>
           <span className="tag" data-reveal="up">Recent Work</span>
