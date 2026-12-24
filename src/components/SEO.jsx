@@ -6,28 +6,24 @@ export default function SEO({
   keywords = "software studio, full-stack development, Tech Yantra, AI products, ERP, CRM, MERN stack, Next.js, web development, India",
   url = "https://techyantra.org/",
   type = "website",
-  schemaType = "SoftwareApplication",
+  schemaType = "Organization",
   schemaDescription = "Full-stack software studio building web, AI, ERP, and CRM products end-to-end.",
   isCollection = false
 }) {
+  // The studio is an Organization, not a SoftwareApplication — the old
+  // schema described the homepage as an app, which misleads search/AI
+  // answers about what Tech Yantra is.
   const schema = {
     "@context": "https://schema.org",
     "@type": schemaType,
-    "name": title,
+    "name": "Tech Yantra",
     "description": schemaDescription,
     "url": url,
-    ...(isCollection ? {} : {
-      "applicationCategory": "BusinessApplication",
-      "provider": {
-        "@type": "Organization",
-        "name": "Tech Yantra",
-        "email": "info@techyantra.org",
-        "location": {
-          "@type": "Place",
-          "address": "Noida, India"
-        }
-      }
-    })
+    "email": "info@techyantra.org",
+    "telephone": "+91-86074-92753",
+    "founder": { "@type": "Person", "name": "Khushi Sharma", "jobTitle": "Founder/Partner" },
+    "address": { "@type": "PostalAddress", "addressLocality": "Noida", "addressCountry": "IN" },
+    ...(isCollection ? { "@type": "CollectionPage", "name": title } : {})
   };
 
   return (
@@ -41,12 +37,13 @@ export default function SEO({
       <meta property="og:description" content={description} />
       <meta property="og:type" content={type} />
       <meta property="og:url" content={url} />
+      <meta property="og:image" content="https://techyantra.org/og-image.png" />
       
       {/* Twitter Cards */}
       <meta name="twitter:card" content="summary_large_image" />
       <meta name="twitter:title" content={title} />
       <meta name="twitter:description" content={description} />
-      <meta name="twitter:site" content="@TechYantra" />
+      <meta name="twitter:image" content="https://techyantra.org/og-image.png" />
 
       <link rel="canonical" href={url} />
       

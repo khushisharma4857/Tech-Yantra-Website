@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect, useRef, useState } from 'react';
+import { Suspense, lazy, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -9,7 +9,7 @@ import ContactForm from '../components/ContactForm';
 import { projects } from '../data/projects';
 import useReveal from '../hooks/useReveal';
 import { Coverflow } from '../components/CrazyFX';
-import { useScramble, useMagnetic, useScrollVelocity } from '../hooks/useCrazy';
+import { useMagnetic, useScrollVelocity } from '../hooks/useCrazy';
 
 // three.js hero emblem, split into its own chunk and only fetched when the
 // homepage renders; the SVG rings below stay as the instant fallback.
@@ -53,6 +53,25 @@ const PRICING = [
   { tier: 'Consulting', amt: 'Hourly', small: '/ advisory', desc: 'Architecture reviews, audits, and unblocking.', features: ['Technical audits', 'AI-integration strategy', 'Code & QA review', 'No minimum commitment'], btn: 'Book a session', featured: false }
 ];
 
+
+/* How an engagement actually runs. Every step maps to a commitment already
+   stated on this page (scoping before quote, QA in delivery, 30-day
+   post-launch support on projects) — no invented process theatre. */
+const PROCESS = [
+  { step: '01', title: 'Scope', desc: 'We talk through what you are building and what it has to do. You get a defined scope and a fixed quote before any code is written.' },
+  { step: '02', title: 'Build', desc: 'Design, frontend, backend and database in one codebase, built by the person you scoped it with. You see progress as it ships, not at the end.' },
+  { step: '03', title: 'Test', desc: 'E2E suites and QA run before release, so regressions are caught by us, not by your users.' },
+  { step: '04', title: 'Ship & support', desc: 'Deployment, auth and monitoring handled. Projects include 30 days of post-launch support; retainers keep building month to month.' }
+];
+
+const FAQS = [
+  { q: 'Who will actually build my product?', a: 'The founder. Tech Yantra is founder-led — the person who scopes your project writes the code and ships it. There are no account managers or subcontracted layers in between.' },
+  { q: 'What do you build?', a: 'Web platforms, mobile apps, AI products, ERP systems, CRM/CLM tools, and technical SEO/GEO. Recent work includes an AI email assistant, a QA platform, and school and clinic management systems.' },
+  { q: 'How is a project priced?', a: 'Projects are fixed-scope and quoted after a scoping conversation, so the price is known before work starts. Ongoing work runs on a monthly retainer, and consulting is hourly with no minimum commitment.' },
+  { q: 'Where are you based?', a: 'Noida, India, working remote-first across time zones. Most communication happens over WhatsApp and email, and you can expect a reply within one business day.' },
+  { q: 'Can you add AI to an existing product?', a: 'Yes. AI features — automation, generation, analysis — are built on Gemini and Claude APIs and can be added to an existing web or mobile product, not only new builds.' }
+];
+
 // Manifesto copy split into words for the scroll-scrubbed highlight. The
 // wording is unchanged from the previous paragraph; accents preserved.
 const MANIFESTO = [
@@ -80,36 +99,37 @@ function SplitHeading({ text }) {
   );
 }
 
+
+/** FAQ accordion: real <button>s, aria-expanded, one open at a time. */
+function Faq() {
+  const [open, setOpen] = useState(0);
+  return (
+    <div className="faq-list">
+      {FAQS.map((item, i) => (
+        <div key={item.q} className={`faq-item${open === i ? ' open' : ''}`} data-reveal="up" style={{ '--d': `${i * 0.06}s` }}>
+          <button
+            type="button"
+            className="faq-q"
+            aria-expanded={open === i}
+            aria-controls={`faq-panel-${i}`}
+            onClick={() => setOpen(open === i ? -1 : i)}
+          >
+            <span>{item.q}</span>
+            <span className="faq-mark" aria-hidden="true">{open === i ? '−' : '+'}</span>
+          </button>
+          <div id={`faq-panel-${i}`} className="faq-a" hidden={open !== i}>
+            <p>{item.a}</p>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export default function HomePage() {
   useReveal();
-  useScramble();
   useMagnetic();
   useScrollVelocity();
-  const glowRef = useRef(null);
-
-  // The cursor glow is meaningless without a mouse and costs a listener plus a
-  // tween on every move, so it is only enabled for genuine pointer devices.
-  // Resolved in a lazy initialiser rather than an effect so the element is
-  // correct on first paint instead of triggering a second render.
-  const [showGlow] = useState(
-    () =>
-      window.matchMedia('(pointer: fine)').matches &&
-      !window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  );
-
-  useEffect(() => {
-    if (!showGlow) return;
-
-    const handleMouseMove = e => {
-      if (glowRef.current) {
-        gsap.to(glowRef.current, { left: e.clientX, top: e.clientY, duration: 0.6, ease: 'power2.out' });
-      }
-    };
-
-    window.addEventListener('mousemove', handleMouseMove, { passive: true });
-    return () => window.removeEventListener('mousemove', handleMouseMove);
-  }, [showGlow]);
-
   useEffect(() => {
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -207,7 +227,6 @@ export default function HomePage() {
       transition={{ duration: 0.5, ease: 'easeOut' }}
     >
       <SEO />
-      {showGlow && <div id="cursor-glow" ref={glowRef} aria-hidden="true" />}
       <div className="bg-grid" aria-hidden="true" />
       <BubbleMenu />
 
@@ -244,13 +263,6 @@ export default function HomePage() {
           </div>
         </section>
 
-        <div className="marquee-section" aria-hidden="true">
-          <div className="marquee-track">
-            {Array(2).fill(['MERN STACK', 'PYTHON', 'GEMINI AI', 'GOOGLE OAUTH', 'PLAYWRIGHT', 'AWS', 'NEXT.JS', 'NODE.JS']).flat().map((item, i) => (
-              <span key={i}>{item}</span>
-            ))}
-          </div>
-        </div>
 
         <div className="perspective-container">
           <div className="perspective-eyebrow"><span>scroll to read</span></div>
@@ -265,7 +277,7 @@ export default function HomePage() {
 
         <section className="section-pad" id="services">
           <div className="section-head">
-            <span className="tag" data-reveal="left" data-scramble="What we build">What we build</span>
+            <span className="tag" data-reveal="left">What we build</span>
             <SplitHeading text="Six disciplines, one team." />
             <p data-reveal="up" style={{ '--d': '.15s' }}>No handoffs between agencies. The person who scopes the work writes the code and ships it.</p>
           </div>
@@ -282,7 +294,7 @@ export default function HomePage() {
         </section>
 
         <section className="work-teaser" onPointerMove={e => { const r = e.currentTarget.getBoundingClientRect(); e.currentTarget.style.setProperty('--sx', (e.clientX - r.left) + 'px'); e.currentTarget.style.setProperty('--sy', (e.clientY - r.top) + 'px'); }}>
-          <span className="tag" data-reveal="up" data-scramble="Recent Work">Recent Work</span>
+          <span className="tag" data-reveal="up">Recent Work</span>
           <SplitHeading text="Products shipped, not mockups." />
           <p data-reveal="up" style={{ '--d': '.15s' }}>From AI-powered SaaS platforms to custom ERPs, explore the detailed case studies of systems we've engineered end-to-end.</p>
           {/* Show real work here, not just a heading and a link: the first
@@ -293,7 +305,7 @@ export default function HomePage() {
 
         <section className="section-pad">
           <div className="section-head">
-            <span className="tag" data-reveal="left" data-scramble="Why Tech Yantra">Why Tech Yantra</span>
+            <span className="tag" data-reveal="left">Why Tech Yantra</span>
             <SplitHeading text="One builder. Zero relay." />
           </div>
           <div className="why-grid">
@@ -338,6 +350,46 @@ export default function HomePage() {
           </div>
         </section>
 
+
+        <section className="section-pad founder" id="founder">
+          <div className="founder-grid">
+            <div>
+              <span className="tag founder-tag" data-reveal="left">The founder</span>
+              <SplitHeading text="You won't be handed off." />
+            </div>
+            <div className="founder-copy" data-reveal="up" style={{ '--d': '.12s' }}>
+              <p>
+                Tech Yantra is run by <strong>Khushi Sharma</strong>, Founder/Partner.
+                When you write to us, you are writing to the person who will scope
+                your project, write the code, and answer for it after launch.
+              </p>
+              <p>
+                That is the whole model: twelve projects shipped for nine clients,
+                every layer built in-house, no relay of freelancers between you
+                and the work.
+              </p>
+              <p className="founder-sign">Khushi Sharma<span>Founder/Partner, Tech Yantra</span></p>
+            </div>
+          </div>
+        </section>
+
+        <section className="section-pad process" id="process">
+          <div className="section-head">
+            <span className="tag" data-reveal="left">How we work</span>
+            <SplitHeading text="Scope. Build. Test. Ship." />
+            <p data-reveal="up" style={{ '--d': '.15s' }}>Four steps, no theatre. You always know what is being built, what it costs, and what happens next.</p>
+          </div>
+          <ol className="process-list">
+            {PROCESS.map((item, i) => (
+              <li key={item.step} className="process-item" data-reveal="up" style={{ '--d': `${i * 0.09}s` }}>
+                <span className="process-num">{item.step}</span>
+                <h3>{item.title}</h3>
+                <p>{item.desc}</p>
+              </li>
+            ))}
+          </ol>
+        </section>
+
         <div className="kinetic" aria-hidden="true">
           <div className="kinetic-track">
             {Array(2).fill(['TECH YANTRA', 'SOFTWARE', 'AI PRODUCTS', 'ERP', 'CRM', 'AUTOMATION']).flat().map((w, i) => (
@@ -348,7 +400,7 @@ export default function HomePage() {
 
         <section className="section-pad" id="pricing">
           <div className="section-head">
-            <span className="tag" data-reveal="left" data-scramble="Engagement models">Engagement models</span>
+            <span className="tag" data-reveal="left">Engagement models</span>
             <SplitHeading text="Scoped to how you want to work." />
           </div>
           <div className="pricing-grid">
@@ -364,10 +416,19 @@ export default function HomePage() {
           </div>
         </section>
 
+
+        <section className="section-pad faq" id="faq">
+          <div className="section-head">
+            <span className="tag" data-reveal="left">Questions</span>
+            <SplitHeading text="Before you write to us." />
+          </div>
+          <Faq />
+        </section>
+
         <section className="section-pad" id="contact">
           <div className="contact-wrap">
             <div>
-              <span className="tag" data-reveal="left" data-scramble="Get in touch">Get in touch</span>
+              <span className="tag" data-reveal="left">Get in touch</span>
               <SplitHeading text="Tell us what you're building." />
               <p data-reveal="up" style={{ '--d': '.15s' }}>Share a few details and you'll hear back within one business day with next steps and a rough scope.</p>
               <div className="contact-info" data-reveal="up" style={{ '--d': '.25s' }}>
@@ -405,10 +466,10 @@ export default function HomePage() {
           </div>
           <div className="footer-col">
             <h5>Services</h5>
-            <a href="#services">Web Platforms</a>
-            <a href="#services">AI Products</a>
-            <a href="#services">ERP Systems</a>
-            <a href="#services">CRM & CLM</a>
+            <a href="#services">Services</a>
+            <a href="#process">How we work</a>
+            <a href="#founder">The founder</a>
+            <a href="#faq">Questions</a>
           </div>
           <div className="footer-col">
             <h5>Company</h5>

@@ -51,7 +51,6 @@ section[id] { scroll-margin-top: 120px; }
 }
 .skip-link:focus { top: 0; }
 
-#cursor-glow { position: fixed; top: 0; left: 0; width: 500px; height: 500px; border-radius: 50%; pointer-events: none; z-index: 1; background: radial-gradient(circle, rgba(227,6,19,0.07) 0%, rgba(227,6,19,0) 70%); transform: translate(-50%, -50%); will-change: transform; }
 .bg-grid { position: fixed; inset: 0; z-index: 0; background-image: linear-gradient(rgba(0,0,0,.04) 1px, transparent 1px), linear-gradient(90deg, rgba(0,0,0,.04) 1px, transparent 1px); background-size: 48px 48px; mask-image: radial-gradient(ellipse 80% 60% at 50% 20%, #000 40%, transparent 90%); }
 section { position: relative; z-index: 2; }
 
@@ -80,10 +79,6 @@ section { position: relative; z-index: 2; }
 .yantra-glow { position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle, rgba(227,6,19,.16), transparent 65%); filter: blur(20px); z-index: -1; }
 .node-label { font-family: var(--mono); font-size: 10px; fill: var(--text-dim); letter-spacing: .05em; }
 
-.marquee-section { padding: 32px 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
-.marquee-track { display: flex; gap: 80px; width: max-content; animation: scroll-left 28s linear infinite; }
-.marquee-track span { font-family: var(--mono); font-size: 13px; color: var(--text-dim); letter-spacing: .1em; text-transform: uppercase; white-space: nowrap; }
-@keyframes scroll-left { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 
 .section-pad { padding: 140px 48px; max-width: 1400px; margin: 0 auto; }
 .section-head { max-width: 640px; margin-bottom: 64px; }
@@ -335,9 +330,6 @@ footer { border-top: 1px solid var(--border); padding: 70px 48px 32px; }
   z-index: 1;
 }
 
-/* Keep the animated ticker inside its own viewport instead of allowing its
-    translated track to create a huge horizontal page on touch devices. */
-.marquee-section { overflow: hidden; }
 
 @media (max-width: 600px) {
    html,
@@ -346,10 +338,7 @@ footer { border-top: 1px solid var(--border); padding: 70px 48px 32px; }
       overflow-x: clip;
    }
 
-   #cursor-glow {
-      display: none;
-   }
-
+   
    .hero {
       min-height: auto;
       gap: 8px;
@@ -412,10 +401,7 @@ footer { border-top: 1px solid var(--border); padding: 70px 48px 32px; }
    .stat b { font-size: 28px; }
    .stat span { font-size: 10px; }
 
-   .marquee-section { padding: 22px 0; }
-   .marquee-track { gap: 40px; }
-   .marquee-track span { font-size: 11px; }
-
+         
    .section-pad { padding: 72px 20px; }
    .section-head { margin-bottom: 36px; }
    .section-head h2 { font-size: clamp(28px, 8vw, 38px); }
@@ -670,7 +656,7 @@ footer { border-top: 1px solid var(--border); padding: 70px 48px 32px; }
 .stack-pills span:hover { transform: translateY(-3px) rotate(-1.5deg); border-color: var(--primary); color: var(--primary); }
 
 /* Marquee pauses on touch/hover so it can be read */
-.marquee-section:hover .marquee-track, .kinetic:hover .kinetic-track { animation-play-state: paused; }
+.kinetic:hover .kinetic-track { animation-play-state: paused; }
 
 /* Mobile: bigger 3D stage, manifesto scrub stays (shorter), reveals snappier */
 @media (max-width: 900px) {
@@ -697,8 +683,8 @@ footer { border-top: 1px solid var(--border); padding: 70px 48px 32px; }
 .contact-wrap h2 { font-family: var(--display); font-size: clamp(30px, 3.6vw, 46px); font-weight: 700; letter-spacing: -.01em; line-height: 1.1; margin-bottom: 18px; }
 
 /* ============================================================ CRAZY MODE 2
-   Preloader, pointer trail, coverflow showcase, scramble tags, magnetic
-   buttons, scroll-velocity type, dark-section spotlight, film grain. */
+   Preloader, coverflow showcase, magnetic buttons, scroll-velocity
+   type, dark-section spotlight. */
 
 /* --- Preloader --- */
 .preloader {
@@ -716,18 +702,6 @@ footer { border-top: 1px solid var(--border); padding: 70px 48px 32px; }
 .preloader-bar { width: min(240px, 60vw); height: 2px; background: rgba(255,255,255,.15); overflow: hidden; border-radius: 2px; }
 .preloader-bar span { display: block; height: 100%; width: 100%; background: var(--primary); transform-origin: 0 50%; animation: pre-bar .9s cubic-bezier(.6,0,.3,1) forwards; }
 @keyframes pre-bar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-
-/* --- Pointer trail + grain --- */
-.pointer-fx { position: fixed; inset: 0; z-index: 250; pointer-events: none; }
-.noise-overlay {
-  position: fixed; inset: -50%; z-index: 240; pointer-events: none; opacity: .035;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E");
-  animation: grain 7s steps(8) infinite;
-}
-@keyframes grain {
-  0%,100% { transform: translate(0,0); } 25% { transform: translate(-2%,3%); }
-  50% { transform: translate(3%,-2%); } 75% { transform: translate(-3%,-3%); }
-}
 
 /* --- Coverflow showcase --- */
 .coverflow-wrap { max-width: 1100px; margin: 8px auto 36px; }
@@ -767,18 +741,15 @@ footer { border-top: 1px solid var(--border); padding: 70px 48px 32px; }
 @media (max-width: 600px) { .work-teaser { border-radius: 30px 30px 0 0; padding: 80px 20px; } }
 
 /* --- Scroll-velocity type --- */
-.kinetic-track, .marquee-track { skew: var(--vel-skew, 0deg) 0deg; scale: 1 var(--vel-scale, 1); }
+.kinetic-track { skew: var(--vel-skew, 0deg) 0deg; scale: 1 var(--vel-scale, 1); }
 
 /* Magnetic buttons keep their shine; transform driven by JS on desktop */
 .btn-primary { will-change: transform; }
 
-/* Scramble tags keep mono width steady while decoding */
-[data-scramble] { font-variant-numeric: tabular-nums; }
-
 @media (prefers-reduced-motion: reduce) {
-  .preloader, .pointer-fx, .noise-overlay { display: none !important; }
+  .preloader { display: none !important; }
   .coverflow-slide { transition: none; }
-  .kinetic-track, .marquee-track { skew: none; scale: none; }
+  .kinetic-track { skew: none; scale: none; }
 }
 
 /* Anti-template polish: real content readable, editorial asymmetry */
@@ -789,4 +760,53 @@ footer { border-top: 1px solid var(--border); padding: 70px 48px 32px; }
   .services-grid .service-card:nth-child(3n+2) { transform: translateY(26px); }
   .services-grid .service-card:nth-child(3n+2)[data-reveal]:not(.in) { transform: translateY(72px); }
   .section-head { margin-left: 0; }
+}
+
+/* ============================================================ EDITORIAL PASS
+   Founder, process, FAQ. Deliberately plain: rules, numbers, type.
+   No cards-within-cards, no gradients — the content is the design. */
+
+/* --- Founder --- */
+.founder { border-top: 1px solid var(--border); }
+.founder-grid { display: grid; grid-template-columns: 1fr 1.1fr; gap: 64px; align-items: start; }
+.founder-tag { font-family: var(--mono); font-size: 12px; color: var(--primary); letter-spacing: .15em; text-transform: uppercase; display: block; margin-bottom: 16px; }
+.founder h2 { font-family: var(--display); font-size: clamp(32px, 4.2vw, 54px); font-weight: 700; letter-spacing: -.015em; line-height: 1.05; }
+.founder-copy p { color: var(--text-dim); font-size: 17px; line-height: 1.75; margin-bottom: 18px; max-width: 56ch; }
+.founder-copy strong { color: var(--text); }
+.founder-sign { font-family: var(--display); font-size: 20px !important; font-weight: 700; color: var(--text) !important; margin-top: 30px; }
+.founder-sign span { display: block; font-family: var(--mono); font-size: 11px; font-weight: 400; letter-spacing: .14em; text-transform: uppercase; color: var(--primary); margin-top: 6px; }
+
+/* --- Process --- */
+.process { border-top: 1px solid var(--border); }
+.process-list { list-style: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; border-top: 2px solid var(--text); }
+.process-item { padding: 30px 26px 8px 0; }
+.process-item + .process-item { border-left: 1px solid var(--border); padding-left: 26px; }
+.process-num { font-family: var(--mono); font-size: 13px; color: var(--primary); letter-spacing: .1em; }
+.process-item h3 { font-family: var(--display); font-size: 24px; font-weight: 700; margin: 14px 0 12px; }
+.process-item p { color: var(--text-dim); font-size: 15px; line-height: 1.7; }
+
+/* --- FAQ --- */
+.faq { border-top: 1px solid var(--border); }
+.faq-list { max-width: 860px; border-top: 2px solid var(--text); }
+.faq-item { border-bottom: 1px solid var(--border); }
+.faq-q {
+  width: 100%; display: flex; justify-content: space-between; align-items: baseline; gap: 24px;
+  background: none; border: none; cursor: pointer; text-align: left;
+  padding: 24px 4px; font-family: var(--display); font-size: clamp(18px, 2.2vw, 23px);
+  font-weight: 600; color: var(--text); transition: color .25s;
+}
+.faq-q:hover { color: var(--primary); }
+.faq-mark { font-family: var(--mono); font-size: 22px; color: var(--primary); flex: none; }
+.faq-a p { color: var(--text-dim); font-size: 16px; line-height: 1.75; max-width: 68ch; padding: 0 4px 28px; }
+
+@media (max-width: 900px) {
+  .founder-grid { grid-template-columns: 1fr; gap: 28px; }
+  .process-list { grid-template-columns: 1fr 1fr; }
+  .process-item { padding: 24px 18px 20px 0; }
+  .process-item:nth-child(3) { border-left: none; padding-left: 0; }
+}
+@media (max-width: 600px) {
+  .process-list { grid-template-columns: 1fr; }
+  .process-item + .process-item { border-left: none; border-top: 1px solid var(--border); padding-left: 0; }
+  .founder-copy p { font-size: 16px; }
 }

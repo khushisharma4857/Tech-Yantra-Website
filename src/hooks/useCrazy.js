@@ -4,37 +4,6 @@ const reduced = () =>
   typeof window !== 'undefined' &&
   window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/* ------------------------------------------- SCRAMBLE / DECODE TEXT
-   Section tags decode letter-by-letter when scrolled into view. */
-export function useScramble() {
-  useEffect(() => {
-    if (reduced()) return;
-    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#%&@$';
-    const io = new IntersectionObserver(entries => {
-      entries.forEach(entry => {
-        if (!entry.isIntersecting) return;
-        io.unobserve(entry.target);
-        const el = entry.target;
-        const final = el.dataset.scramble;
-        let frame = 0;
-        const total = Math.max(14, final.length * 1.6);
-        const tick = () => {
-          frame++;
-          const settled = Math.floor((frame / total) * final.length);
-          el.textContent = final.split('').map((c, i) =>
-            i < settled || c === ' ' ? c : chars[Math.floor(Math.random() * chars.length)]
-          ).join('');
-          if (frame < total) requestAnimationFrame(tick);
-          else el.textContent = final;
-        };
-        tick();
-      });
-    }, { threshold: 0.6 });
-    document.querySelectorAll('[data-scramble]').forEach(el => io.observe(el));
-    return () => io.disconnect();
-  }, []);
-}
-
 /* ------------------------------------------------------- MAGNETIC BTNS
    Primary buttons lean toward the cursor (desktop) with spring-back. */
 export function useMagnetic() {
@@ -61,12 +30,12 @@ export function useMagnetic() {
 }
 
 /* ---------------------------------------------- SCROLL VELOCITY FX
-   Marquee + kinetic type skew and stretch with scroll speed; settles
+   Kinetic type skews and stretch with scroll speed; settles
    back to rest. transform-only, one rAF, pauses when tab hidden. */
 export function useScrollVelocity() {
   useEffect(() => {
     if (reduced()) return;
-    const targets = document.querySelectorAll('.kinetic-track, .marquee-track');
+    const targets = document.querySelectorAll('.kinetic-track');
     if (!targets.length) return;
     let lastY = window.scrollY, vel = 0, raf, running = true;
     const loop = () => {
