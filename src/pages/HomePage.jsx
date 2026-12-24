@@ -27,7 +27,7 @@ const SERVICES = [
 ];
 
 const WHY_POINTS = [
-  { title: 'Direct to the founder', desc: 'You talk to the person writing your code — no account managers, no lost-in-translation briefs.' },
+  { title: 'Founder-led, team-built', desc: 'You deal directly with Khushi, who leads an experienced in-house team — no account managers, no lost-in-translation briefs.' },
   { title: 'Full-stack by default', desc: 'Frontend, backend, database, deployment — one coherent build instead of stitched-together vendors.' },
   { title: 'AI-native tooling', desc: 'Every product is built with a path to AI features — automation, generation, or analysis — from day one.' },
   { title: 'QA is not an afterthought', desc: 'Test coverage and E2E automation are part of delivery, not a favor.' }
@@ -59,13 +59,13 @@ const PRICING = [
    post-launch support on projects) — no invented process theatre. */
 const PROCESS = [
   { step: '01', title: 'Scope', desc: 'We talk through what you are building and what it has to do. You get a defined scope and a fixed quote before any code is written.' },
-  { step: '02', title: 'Build', desc: 'Design, frontend, backend and database in one codebase, built by the person you scoped it with. You see progress as it ships, not at the end.' },
+  { step: '02', title: 'Build', desc: 'Design, frontend, backend and database in one codebase, built by our experienced team under one roof. You see progress as it ships, not at the end.' },
   { step: '03', title: 'Test', desc: 'E2E suites and QA run before release, so regressions are caught by us, not by your users.' },
   { step: '04', title: 'Ship & support', desc: 'Deployment, auth and monitoring handled. Projects include 30 days of post-launch support; retainers keep building month to month.' }
 ];
 
 const FAQS = [
-  { q: 'Who will actually build my product?', a: 'The founder. Tech Yantra is founder-led — the person who scopes your project writes the code and ships it. There are no account managers or subcontracted layers in between.' },
+  { q: 'Who will actually build my product?', a: 'Our in-house team. Tech Yantra is founder-led: Khushi scopes your project and leads the experienced team that designs, builds and ships it. There are no account managers or subcontracted layers in between.' },
   { q: 'What do you build?', a: 'Web platforms, mobile apps, AI products, ERP systems, CRM/CLM tools, and technical SEO/GEO. Recent work includes an AI email assistant, a QA platform, and school and clinic management systems.' },
   { q: 'How is a project priced?', a: 'Projects are fixed-scope and quoted after a scoping conversation, so the price is known before work starts. Ongoing work runs on a monthly retainer, and consulting is hourly with no minimum commitment.' },
   { q: 'Where are you based?', a: 'Noida, India, working remote-first across time zones. Most communication happens over WhatsApp and email, and you can expect a reply within one business day.' },
@@ -80,7 +80,7 @@ const MANIFESTO = [
   ["That's", 0], ['the', 0], ['standard', 0], ['we', 0], ['build', 0], ['to', 0],
   ['—', 0], ['software', 0], ['shaped', 0], ['around', 0], ['your', 0],
   ['business,', 0], ['not', 0], ['bent', 0], ['to', 0], ['fit', 0],
-  ["someone", 0], ["else's", 0], ['template.', 0], ['One', 0], ['founder.', 0],
+  ["someone", 0], ["else's", 0], ['template.', 0], ['An', 0], ['experienced', 0], ['team.', 0],
   ['One', 0], ['codebase.', 0], ['One', 0], ['outcome:', 0], ['work', 0],
   ['that', 0], ['runs', 0], ['the', 0], ['way', 0], ['you', 1], ['actually', 0],
   ['run.', 0]
@@ -155,7 +155,12 @@ export default function HomePage() {
 
       // Counters: IntersectionObserver, not ScrollTrigger — phone browser
       // chrome resizing the viewport made trigger positions drift.
-      const counterIO = new IntersectionObserver(entries => {
+      if (!('IntersectionObserver' in window)) {
+        document.querySelectorAll('.count').forEach(el => {
+          el.innerText = el.getAttribute('data-target');
+        });
+      }
+      const counterIO = 'IntersectionObserver' in window && new IntersectionObserver(entries => {
         entries.forEach(entry => {
           if (!entry.isIntersecting) return;
           counterIO.unobserve(entry.target);
@@ -169,7 +174,7 @@ export default function HomePage() {
           });
         });
       }, { threshold: 0.4 });
-      document.querySelectorAll('.count').forEach(el => counterIO.observe(el));
+      if (counterIO) document.querySelectorAll('.count').forEach(el => counterIO.observe(el));
 
       // Manifesto: words light up one by one as you scroll through the
       // sticky section. Scrubbed, so it tracks the finger on a phone.
@@ -194,7 +199,19 @@ export default function HomePage() {
       }
     });
 
+    // Manifesto fail-safe: once the section is scrolled past, every word
+    // must be fully lit even if the scrub tween never ran.
+    const manifestoSweep = () => {
+      const box = document.querySelector('.perspective-container');
+      if (box && box.getBoundingClientRect().bottom < window.innerHeight) {
+        document.querySelectorAll('.manifesto-word').forEach(w => { w.style.opacity = '1'; });
+        window.removeEventListener('scroll', manifestoSweep);
+      }
+    };
+    window.addEventListener('scroll', manifestoSweep, { passive: true });
+
     return () => {
+      window.removeEventListener('scroll', manifestoSweep);
       ctx.revert();
       ScrollTrigger.getAll().forEach(t => t.kill());
     };
@@ -235,7 +252,7 @@ export default function HomePage() {
           <div className="hero-left">
             <div className="eyebrow">Full-stack software studio · Noida, IN</div>
             <h1>Instruments for<br /><span className="grad">precision-built</span> business.</h1>
-            <p>Tech Yantra designs and ships production software — web platforms, AI products, ERP and CRM systems — engineered end-to-end by one full-stack team, not a relay of freelancers.</p>
+            <p>Tech Yantra designs and ships production software — web platforms, AI products, ERP and CRM systems — engineered end-to-end by an experienced in-house team, not a relay of freelancers.</p>
             <div className="stack-pills">
               <span>Web Apps</span><span>AI / LLM Products</span><span>ERP</span><span>CRM</span><span>Automation</span>
             </div>
@@ -279,7 +296,7 @@ export default function HomePage() {
           <div className="section-head">
             <span className="tag" data-reveal="left">What we build</span>
             <SplitHeading text="Six disciplines, one team." />
-            <p data-reveal="up" style={{ '--d': '.15s' }}>No handoffs between agencies. The person who scopes the work writes the code and ships it.</p>
+            <p data-reveal="up" style={{ '--d': '.15s' }}>No handoffs between agencies. The team that scopes the work builds it and ships it.</p>
           </div>
           <div className="services-grid">
             {SERVICES.map((service, i) => (
@@ -306,7 +323,7 @@ export default function HomePage() {
         <section className="section-pad">
           <div className="section-head">
             <span className="tag" data-reveal="left">Why Tech Yantra</span>
-            <SplitHeading text="One builder. Zero relay." />
+            <SplitHeading text="Experienced team. Zero relay." />
           </div>
           <div className="why-grid">
             <div className="why-list">
@@ -354,19 +371,20 @@ export default function HomePage() {
         <section className="section-pad founder" id="founder">
           <div className="founder-grid">
             <div>
-              <span className="tag founder-tag" data-reveal="left">The founder</span>
-              <SplitHeading text="You won't be handed off." />
+              <span className="tag founder-tag" data-reveal="left">Founder-led team</span>
+              <SplitHeading text="Led by the founder. Built by the team." />
             </div>
             <div className="founder-copy" data-reveal="up" style={{ '--d': '.12s' }}>
               <p>
-                Tech Yantra is run by <strong>Khushi Sharma</strong>, Founder/Partner.
-                When you write to us, you are writing to the person who will scope
-                your project, write the code, and answer for it after launch.
+                Tech Yantra is led by <strong>Khushi Sharma</strong>, Founder/Partner,
+                and built by an experienced in-house team. When you write to us,
+                Khushi scopes your project and leads the team that designs, builds
+                and answers for it after launch.
               </p>
               <p>
                 That is the whole model: twelve projects shipped for nine clients,
-                every layer built in-house, no relay of freelancers between you
-                and the work.
+                every layer built in-house by people who have done it before, no
+                relay of freelancers between you and the work.
               </p>
               <p className="founder-sign">Khushi Sharma<span>Founder/Partner, Tech Yantra</span></p>
             </div>
@@ -468,7 +486,7 @@ export default function HomePage() {
             <h5>Services</h5>
             <a href="#services">Services</a>
             <a href="#process">How we work</a>
-            <a href="#founder">The founder</a>
+            <a href="#founder">Our team</a>
             <a href="#faq">Questions</a>
           </div>
           <div className="footer-col">

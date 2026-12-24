@@ -151,7 +151,7 @@ export default function ContactForm() {
   });
 
   return (
-    <form className="contact-form reveal" onSubmit={handleSubmit} ref={formRef} noValidate>
+    <form className="contact-form" data-reveal="up" onSubmit={handleSubmit} ref={formRef} noValidate>
       <div className="form-field">
         <label htmlFor="name">Name</label>
         <input type="text" placeholder="Your name" autoComplete="name" {...fieldProps('name')} />

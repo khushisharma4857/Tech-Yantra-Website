@@ -8,6 +8,22 @@
     <meta name="theme-color" content="#E30613" />
     <meta name="color-scheme" content="only light" />
 
+    <!-- Arm scroll-reveal hidden states only when JS + IntersectionObserver
+         can actually reveal them; disarm if the bundle never boots, so
+         content can never stay blank. See src/hooks/useReveal.js. -->
+    <script>
+      (function () {
+        if ('IntersectionObserver' in window &&
+            !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          document.documentElement.classList.add('reveal-armed');
+          setTimeout(function () {
+            if (!window.__tyRevealReady) {
+              document.documentElement.classList.remove('reveal-armed');
+            }
+          }, 4000);
+        }
+      })();
+    </script>
     <title>Tech Yantra | Full-Stack Software Studio</title>
     <meta
       name="description"
@@ -34,7 +50,7 @@
     <meta property="og:title" content="Tech Yantra | Full-Stack Software Studio" />
     <meta
       property="og:description"
-      content="Web platforms, AI products, ERP and CRM systems engineered end-to-end by one full-stack team."
+      content="Web platforms, AI products, ERP and CRM systems engineered end-to-end by an experienced in-house team."
     />
     <meta property="og:url" content="https://techyantra.org/" />
     <meta property="og:image" content="https://techyantra.org/og-image.png" />
@@ -44,7 +60,7 @@
     <meta name="twitter:title" content="Tech Yantra | Full-Stack Software Studio" />
     <meta
       name="twitter:description"
-      content="Web platforms, AI products, ERP and CRM systems engineered end-to-end by one full-stack team."
+      content="Web platforms, AI products, ERP and CRM systems engineered end-to-end by an experienced in-house team."
     />
     <meta name="twitter:image" content="https://techyantra.org/og-image.png" />
   </head>

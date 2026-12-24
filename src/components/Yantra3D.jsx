@@ -135,7 +135,7 @@ export default function Yantra3D() {
   // burn battery animating something nobody can see.
   useEffect(() => {
     const el = wrapRef.current;
-    if (!el) return;
+    if (!el || !('IntersectionObserver' in window)) return;
     const io = new IntersectionObserver(
       ([entry]) => setInView(entry.isIntersecting),
       { threshold: 0.02 }

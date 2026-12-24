@@ -292,7 +292,6 @@ footer { border-top: 1px solid var(--border); padding: 70px 48px 32px; }
 .notfound-links a { font-size: 13px; color: var(--text); text-decoration: none; padding: 8px 16px; border: 1px solid var(--border); border-radius: 999px; background: var(--card); transition: border-color .25s, color .25s; display: block; }
 .notfound-links a:hover { border-color: var(--primary); color: var(--primary); }
 
-.reveal { opacity: 0; transform: translateY(40px); }
 
 @media (max-width: 900px) {
   .hero { flex-direction: column; padding: 120px 24px 60px; text-align: left; gap: 32px; }
@@ -537,26 +536,30 @@ footer { border-top: 1px solid var(--border); padding: 70px 48px 32px; }
 }
 
 /* --- Scroll reveals (IntersectionObserver adds .in) --- */
-[data-reveal] {
+html.reveal-armed [data-reveal] {
   opacity: 0;
   transition: opacity .85s cubic-bezier(.2,.8,.2,1) var(--d, 0s),
               transform .85s cubic-bezier(.2,.8,.2,1) var(--d, 0s);
   will-change: opacity, transform;
 }
-[data-reveal="up"] { transform: translateY(46px); }
-[data-reveal="left"] { transform: translateX(-44px); }
-[data-reveal="right"] { transform: translateX(44px); }
-[data-reveal="scale"] { transform: scale(.88); }
-[data-reveal].in { opacity: 1; transform: none; }
+html.reveal-armed [data-reveal="up"] { transform: translateY(46px); }
+html.reveal-armed [data-reveal="left"] { transform: translateX(-44px); }
+html.reveal-armed [data-reveal="right"] { transform: translateX(44px); }
+html.reveal-armed [data-reveal="scale"] { transform: scale(.88); }
+/* Specificity must beat the html.reveal-armed [data-reveal="…"] transform
+   rules above, or revealed elements stay offset (clipped tags, shifted
+   cards) even though opacity is back. */
+html.reveal-armed [data-reveal].in, [data-reveal].in { opacity: 1 !important; transform: none; }
 
 /* Word-by-word heading rise */
 .split-head .w-wrap { display: inline-block; overflow: hidden; vertical-align: bottom; padding-bottom: .08em; margin-bottom: -.08em; }
 .split-head .w {
-  display: inline-block; transform: translateY(115%) rotate(4deg);
+  display: inline-block;
   transition: transform .8s cubic-bezier(.2,.9,.25,1) calc(var(--i) * .07s);
 }
-[data-reveal="words"] { opacity: 1; }
-[data-reveal="words"].in .w { transform: none; }
+html.reveal-armed .split-head .w { transform: translateY(115%) rotate(4deg); }
+html.reveal-armed [data-reveal="words"] { opacity: 1; }
+[data-reveal="words"].in .w { transform: none !important; }
 
 /* --- 3D hero --- */
 .yantra-3d {
@@ -609,7 +612,7 @@ footer { border-top: 1px solid var(--border); padding: 70px 48px 32px; }
               opacity .85s cubic-bezier(.2,.8,.2,1) var(--d, 0s);
   transform-style: preserve-3d;
 }
-.tilt[data-reveal]:not(.in) {
+html.reveal-armed .tilt[data-reveal]:not(.in) {
   transform: perspective(900px) translateY(46px) rotateX(9deg);
 }
 .tilt:active { scale: .985; }
@@ -619,7 +622,7 @@ footer { border-top: 1px solid var(--border); padding: 70px 48px 32px; }
 .service-card h3, .service-card p { transform: translateZ(18px); }
 
 /* --- Manifesto word scrub --- */
-.manifesto-word { opacity: .13; }
+html.reveal-armed .manifesto-word { opacity: .13; }
 .manifesto-word.accent { color: var(--primary); }
 
 /* --- Dark work section: the scroll "wow" beat --- */
@@ -669,9 +672,9 @@ footer { border-top: 1px solid var(--border); padding: 70px 48px 32px; }
   .perspective-text { transform: none; font-size: clamp(25px, 7.4vw, 34px); padding: 0 22px; }
   .perspective-eyebrow { position: absolute; left: 50%; top: 9%; transform: translateX(-50%); margin: 0; }
   .perspective-eyebrow span::after { display: block; }
-  [data-reveal] { transition-duration: .7s, .7s; }
-  [data-reveal="left"] { transform: translateX(-30px); }
-  [data-reveal="right"] { transform: translateX(30px); }
+  html.reveal-armed [data-reveal] { transition-duration: .7s, .7s; }
+  html.reveal-armed [data-reveal="left"] { transform: translateX(-30px); }
+  html.reveal-armed [data-reveal="right"] { transform: translateX(30px); }
   .kinetic { padding-top: 10px; }
 }
 
@@ -758,7 +761,8 @@ footer { border-top: 1px solid var(--border); padding: 70px 48px 32px; }
 .coverflow { height: 470px; }
 @media (min-width: 901px) {
   .services-grid .service-card:nth-child(3n+2) { transform: translateY(26px); }
-  .services-grid .service-card:nth-child(3n+2)[data-reveal]:not(.in) { transform: translateY(72px); }
+  html.reveal-armed .services-grid .service-card:nth-child(3n+2).in { transform: translateY(26px); }
+  html.reveal-armed .services-grid .service-card:nth-child(3n+2)[data-reveal]:not(.in) { transform: translateY(72px); }
   .section-head { margin-left: 0; }
 }
 

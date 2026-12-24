@@ -7,7 +7,7 @@ export default function SEO({
   url = "https://techyantra.org/",
   type = "website",
   schemaType = "Organization",
-  schemaDescription = "Full-stack software studio building web, AI, ERP, and CRM products end-to-end.",
+  schemaDescription = "Founder-led software studio with an experienced in-house team building web, AI, ERP, and CRM products end-to-end.",
   isCollection = false
 }) {
   // The studio is an Organization, not a SoftwareApplication — the old
