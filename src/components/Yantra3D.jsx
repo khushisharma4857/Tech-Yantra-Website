@@ -21,7 +21,7 @@ import * as THREE from 'three';
 const RED = '#E30613';
 const INK = '#111111';
 
-function Emblem({ dragRef, reduced }) {
+function Emblem({ dragRef, tiltRef, reduced }) {
   const group = useRef(null);
   const knot = useRef(null);
   const ringA = useRef(null);
@@ -53,10 +53,18 @@ function Emblem({ dragRef, reduced }) {
     if (group.current) {
       group.current.rotation.y += velocity.current * dt;
       // Scroll parallax: emblem leans back and drifts up as hero leaves.
+      // Device tilt (gyroscope) or pointer position adds a lean on top, so
+      // the emblem feels held in the hand, not pasted on the page.
       const scroll = Math.min(window.scrollY / window.innerHeight, 1);
+      const tilt = tiltRef.current;
       group.current.rotation.x = THREE.MathUtils.lerp(
         group.current.rotation.x,
-        0.18 + scroll * 0.55,
+        0.18 + scroll * 0.55 + tilt.x,
+        dt * 6
+      );
+      group.current.rotation.z = THREE.MathUtils.lerp(
+        group.current.rotation.z,
+        tilt.z,
         dt * 6
       );
       group.current.position.y = Math.sin(t * 0.9) * 0.07 + scroll * 0.5;
@@ -121,6 +129,12 @@ function Emblem({ dragRef, reduced }) {
 export default function Yantra3D() {
   const wrapRef = useRef(null);
   const dragRef = useRef({ active: false, lastX: 0, velocity: 0.35, lastT: 0 });
+  const tiltRef = useRef({ x: 0, z: 0 });
+  const [needsTiltPermission, setNeedsTiltPermission] = useState(
+    () =>
+      typeof DeviceOrientationEvent !== 'undefined' &&
+      typeof DeviceOrientationEvent.requestPermission === 'function'
+  );
   const [inView, setInView] = useState(true);
   const [tabVisible, setTabVisible] = useState(
     () => typeof document === 'undefined' || !document.hidden
@@ -148,6 +162,42 @@ export default function Yantra3D() {
       document.removeEventListener('visibilitychange', onVis);
     };
   }, []);
+
+  // Gyroscope lean. Android/desktop browsers fire deviceorientation
+  // freely; iOS needs a user-gesture permission, so we show a small
+  // "tilt" button only there and never nag. Pointer position is the
+  // fallback everywhere else.
+  useEffect(() => {
+    if (reduced) return;
+    const onOrient = e => {
+      if (e.beta == null || e.gamma == null) return;
+      tiltRef.current.x = THREE.MathUtils.clamp((e.beta - 45) / 90, -0.45, 0.45);
+      tiltRef.current.z = THREE.MathUtils.clamp(-e.gamma / 90, -0.45, 0.45);
+    };
+    if (typeof DeviceOrientationEvent !== 'undefined' &&
+        typeof DeviceOrientationEvent.requestPermission === 'function') {
+      window.__tyEnableTilt = async () => {
+        try {
+          if (await DeviceOrientationEvent.requestPermission() === 'granted') {
+            window.addEventListener('deviceorientation', onOrient);
+            setNeedsTiltPermission(false);
+          }
+        } catch { /* denied: pointer fallback still works */ }
+      };
+    } else {
+      window.addEventListener('deviceorientation', onOrient);
+    }
+    const onPointer = e => {
+      if (e.pointerType === 'touch') return;
+      tiltRef.current.x = (e.clientY / window.innerHeight - 0.5) * 0.35;
+      tiltRef.current.z = -(e.clientX / window.innerWidth - 0.5) * 0.35;
+    };
+    window.addEventListener('pointermove', onPointer, { passive: true });
+    return () => {
+      window.removeEventListener('deviceorientation', onOrient);
+      window.removeEventListener('pointermove', onPointer);
+    };
+  }, [reduced]);
 
   const onPointerDown = e => {
     dragRef.current = {
@@ -190,8 +240,18 @@ export default function Yantra3D() {
         gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
         onCreated={({ gl }) => gl.setClearColor(0x000000, 0)}
       >
-        <Emblem dragRef={dragRef} reduced={reduced} />
+        <Emblem dragRef={dragRef} tiltRef={tiltRef} reduced={reduced} />
       </Canvas>
+      {needsTiltPermission && (
+        <button
+          type="button"
+          className="tilt-btn"
+          onClick={e => { e.stopPropagation(); window.__tyEnableTilt?.(); }}
+          onPointerDown={e => e.stopPropagation()}
+        >
+          tilt your phone
+        </button>
+      )}
     </div>
   );
 }
