@@ -1,5 +1,5 @@
 import { Suspense, lazy } from "react";
-import { Routes, Route, useLocation } from "react-router-dom";
+import { Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { AnimatePresence } from "framer-motion";
 import { HelmetProvider } from "react-helmet-async";
 import HomePage from "./pages/HomePage";
@@ -56,6 +56,9 @@ function App() {
           <Routes location={location} key={location.pathname}>
             <Route path="/" element={<HomePage />} />
             <Route path="/work" element={<WorkPage />} />
+            {/* Contact lives as a homepage section; /contact is the URL
+                people type and share, so send it there instead of 404ing. */}
+            <Route path="/contact" element={<Navigate to="/#contact" replace />} />
             <Route path="*" element={<NotFoundPage />} />
           </Routes>
         </AnimatePresence>

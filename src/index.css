@@ -3,6 +3,9 @@
    after this stylesheet itself downloaded, serialising two round-trips. */
 
 :root {
+  /* The design is light-only. Declaring it stops browsers with forced/auto
+     dark mode from inverting the page into an unreadable black-on-black. */
+  color-scheme: only light;
   --bg: #FFFFFF; --card: #FFF5F5; --card-2: #FFFFFF; --primary: #E30613;
   --secondary: #111111; --text: #0A0A0A;
   /* Was #767676 (4.54:1) - only just cleared WCAG AA and looked washed out on
@@ -101,6 +104,8 @@ section { position: relative; z-index: 2; }
 .work-teaser { text-align: center; padding: 100px 48px; background: var(--card); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
 .work-teaser h2 { font-family: var(--display); font-size: clamp(32px, 4vw, 52px); font-weight: 700; margin-bottom: 20px; }
 .work-teaser p { color: var(--text-dim); font-size: 18px; max-width: 600px; margin: 0 auto 40px; line-height: 1.6; }
+.home-work-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; max-width: 1400px; margin: 0 auto 48px; text-align: left; }
+@media (max-width: 900px) { .home-work-grid { grid-template-columns: 1fr; } }
 
 /* Was 300vh: three full screens of scrolling to read one paragraph, which
    read as the page being stuck. 200vh keeps the depth effect legible without
@@ -496,7 +501,9 @@ footer { border-top: 1px solid var(--border); padding: 70px 48px 32px; }
    .work-cta { padding: 64px 20px; }
    .work-footer { padding: 32px 20px; }
 
-   footer { padding: 52px 20px 24px; }
+   /* Extra bottom padding so the floating WhatsApp button never sits on
+      top of the footer text at phone widths. */
+   footer { padding: 52px 20px 96px; }
    .footer-top { gap: 28px 20px; padding-bottom: 36px; }
    .footer-bottom { align-items: flex-start; flex-direction: column; }
 

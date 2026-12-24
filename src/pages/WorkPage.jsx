@@ -6,6 +6,7 @@ import { gsap } from 'gsap';
 import BubbleMenu from '../components/Bubblemenu';
 
 import { projects } from '../data/projects';
+import ProjectCard from '../components/ProjectCard';
 
 export default function WorkPage() {
   useEffect(() => {
@@ -51,28 +52,7 @@ export default function WorkPage() {
 
       <main id="main-content" className="work-grid">
         {projects.map(project => (
-          <article key={project.title} className={`project-card ${project.alt ? 'is-alt' : ''}`}>
-            <div className="project-card-head">
-              <span className="project-tag">{project.tag}</span>
-              <svg className="project-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                {project.icon}
-              </svg>
-            </div>
-
-            <div className="project-card-body">
-              <h2 className="project-title">{project.title}</h2>
-              <p className="project-desc">{project.desc}</p>
-
-              <div className="project-stack">
-                <span className="project-stack-label">{project.stackLabel || 'Built with'}</span>
-                <ul>
-                  {project.stack.map(tech => (
-                    <li key={tech}>{tech}</li>
-                  ))}
-                </ul>
-              </div>
-            </div>
-          </article>
+          <ProjectCard key={project.title} project={project} headingLevel={2} />
         ))}
       </main>
 

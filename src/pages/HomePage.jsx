@@ -6,6 +6,8 @@ import { motion } from 'framer-motion';
 import SEO from '../components/SEO';
 import BubbleMenu from '../components/Bubblemenu';
 import ContactForm from '../components/ContactForm';
+import ProjectCard from '../components/ProjectCard';
+import { projects } from '../data/projects';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -107,9 +109,15 @@ export default function HomePage() {
         ScrollTrigger.create({
           trigger: el, start: 'top 90%', once: true,
           onEnter: () => {
-            gsap.to(el, {
-              innerText: target, duration: 1.6, ease: 'power2.out', snap: { innerText: 1 },
-              onUpdate: function () { el.innerText = Math.floor(el.innerText); }
+            // Animate a plain object and write floored values, then pin the
+            // exact target on complete. Tweening innerText directly let the
+            // displayed number drift from data-target (e.g. settling on a
+            // rounded value that did not match the stat).
+            const counter = { value: 0 };
+            gsap.to(counter, {
+              value: target, duration: 1.6, ease: 'power2.out',
+              onUpdate: () => { el.innerText = Math.floor(counter.value); },
+              onComplete: () => { el.innerText = target; }
             });
           }
         });
@@ -182,9 +190,9 @@ export default function HomePage() {
               <Link to="/work" className="btn-secondary">View recent work</Link>
             </div>
             <div className="hero-stats">
-              <div className="stat"><b className="count" data-target="12">0</b><span>Projects shipped</span></div>
-              <div className="stat"><b className="count" data-target="9">0</b><span>Clients served</span></div>
-              <div className="stat"><b className="count" data-target="100">0</b><span>% in-house build</span></div>
+              <div className="stat"><b className="count" data-target="12">12</b><span>Projects shipped</span></div>
+              <div className="stat"><b className="count" data-target="9">9</b><span>Clients served</span></div>
+              <div className="stat"><b className="count" data-target="100">100</b><span>% in-house build</span></div>
             </div>
           </div>
           <div className="hero-right">
@@ -265,6 +273,13 @@ export default function HomePage() {
           <span className="tag">Recent Work</span>
           <h2>Products shipped, not mockups.</h2>
           <p>From AI-powered SaaS platforms to custom ERPs, explore the detailed case studies of systems we've engineered end-to-end.</p>
+          {/* Show real work here, not just a heading and a link: the first
+              three projects from the same data the /work page renders. */}
+          <div className="home-work-grid">
+            {projects.slice(0, 3).map(project => (
+              <ProjectCard key={project.title} project={project} />
+            ))}
+          </div>
           <Link to="/work" className="btn-primary"><span>Explore Full Portfolio →</span></Link>
         </section>
 
