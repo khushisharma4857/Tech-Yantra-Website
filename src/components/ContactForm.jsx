@@ -1,39 +1,10 @@
 import { useRef, useState } from 'react';
 
 /**
- * ============================================================================
- * TODO — CONNECT THIS FORM BEFORE LAUNCH
- * ============================================================================
- * This form is NOT wired to a backend yet. It validates input and then tells
- * the user plainly that it cannot send, pointing them at email/WhatsApp so the
- * enquiry is not lost.
- *
- * The previous version faked success: it overwrote the button text with
- * "Sent ✓" while sending nothing anywhere, so every enquiry was silently
- * dropped and the sender believed it had gone through.
- *
- * To activate, replace the marked block in handleSubmit() with a real call,
- * e.g. Web3Forms:
- *
- *   const res = await fetch('https://api.web3forms.com/submit', {
- *     method: 'POST',
- *     headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
- *     body: JSON.stringify({
- *       access_key: import.meta.env.VITE_WEB3FORMS_KEY,
- *       name: values.name,
- *       email: values.email,
- *       phone: values.phone,
- *       company: values.company,
- *       budget: values.budget,
- *       message: values.message,
- *     }),
- *   });
- *   setStatus(res.ok ? 'success' : 'error');
- *
- * Keep the access key in .env as VITE_WEB3FORMS_KEY (and .env in .gitignore).
- * Note that any key shipped to the browser is public by nature — use a
- * provider-side domain allowlist so it cannot be reused elsewhere.
- * ============================================================================
+ * Three-step project brief. On submit the brief opens in WhatsApp
+ * (wa.me/918607492753) pre-filled, so the enquiry lands directly on the
+ * team's phone — no backend, and nothing is silently dropped. The visitor
+ * still presses send inside WhatsApp, which the notice below says plainly.
  */
 
 const LIMITS = {
@@ -122,7 +93,7 @@ export default function ContactForm() {
   const [budget, setBudget] = useState('');
   const [timeline, setTimeline] = useState('');
   const [errors, setErrors] = useState({});
-  const [status, setStatus] = useState('idle'); // idle | unconfigured
+  const [status, setStatus] = useState('idle'); // idle | opened
   const formRef = useRef(null);
   const statusRef = useRef(null);
 
@@ -135,7 +106,6 @@ export default function ContactForm() {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
     if (data.get('website')) {
-      setStatus('unconfigured');
       return;
     }
     const values = {
@@ -156,8 +126,22 @@ export default function ContactForm() {
       firstInvalid?.focus();
       return;
     }
-    // TODO: replace with the real submission call (see header comment).
-    setStatus('unconfigured');
+    const lines = [
+      'Hi Tech Yantra, I want to discuss a project.',
+      '',
+      `Building: ${values.buildType || '—'}`,
+      `Budget: ${values.budget || '—'}`,
+      `Start: ${values.timeline || '—'}`,
+      '',
+      `Name: ${values.name.trim()}`,
+      `Email: ${values.email.trim()}`,
+    ];
+    if (values.phone.trim()) lines.push(`Phone: ${values.phone.trim()}`);
+    if (values.company.trim()) lines.push(`Company: ${values.company.trim()}`);
+    lines.push('', values.message.trim());
+    const url = `https://wa.me/918607492753?text=${encodeURIComponent(lines.join('\n'))}`;
+    window.open(url, '_blank', 'noopener,noreferrer');
+    setStatus('opened');
     requestAnimationFrame(() => statusRef.current?.focus());
   };
 
@@ -243,22 +227,22 @@ export default function ContactForm() {
           </div>
           <div className="brief-nav full">
             <button type="button" className="brief-back" onClick={() => setStep(1)}>← Back</button>
-            <button className="submit-btn brief-next" type="submit">Send brief</button>
+            <button className="submit-btn brief-next" type="submit">Send on WhatsApp</button>
           </div>
         </>
       )}
 
       <div className="form-status" role="status" aria-live="polite" tabIndex={-1} ref={statusRef}>
-        {status === 'unconfigured' && (
+        {status === 'opened' && (
           <div className="form-notice">
-            <strong>This form isn't connected yet.</strong>
+            <strong>WhatsApp should be open with your brief ready.</strong>
             <p>
-              Your details have not been sent. Please reach us directly at{' '}
-              <a href="mailto:info@techyantra.org">info@techyantra.org</a> or on{' '}
+              Press send there and it reaches us directly — we reply within one
+              business day. Didn't open? Message us at{' '}
               <a href="https://wa.me/918607492753" target="_blank" rel="noopener noreferrer">
-                WhatsApp
-              </a>{' '}
-              and we'll reply within one business day.
+                +91 86074 92753
+              </a>
+              .
             </p>
           </div>
         )}
