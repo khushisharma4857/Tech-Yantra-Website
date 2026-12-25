@@ -30,7 +30,7 @@ export default function ServicesPage() {
         <header className="service-hero">
           <span className="tag">Services · Delhi NCR</span>
           <h1>Six disciplines, one experienced team.</h1>
-          <p className="service-intro">
+          <p className="service-intro speakable">
             Tech Yantra is a founder-led software agency in Noida, Delhi NCR. The team that
             scopes your work builds it and ships it — websites, apps, AI products, ERP, CRM
             and the SEO/GEO that gets them found.
@@ -64,7 +64,7 @@ export default function ServicesPage() {
       <footer className="work-footer">
         <p>
           © {new Date().getFullYear()} Tech Yantra · Noida, Delhi NCR ·{' '}
-          <Link to="/">Home</Link> · <Link to="/work">Work</Link>
+          <Link to="/">Home</Link> · <Link to="/work">Work</Link> · <Link to="/guides">Guides</Link> · <Link to="/faq">FAQ</Link>
         </p>
       </footer>
     </motion.div>

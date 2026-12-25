@@ -11,6 +11,14 @@
 - [CRM Software Development](https://techyantra.org/services/crm-software-development): Custom CRM/CLM — client records, pipelines, follow-up automation, contract lifecycle.
 - [SEO & GEO Services](https://techyantra.org/services/seo-geo-services): Technical SEO, AEO and GEO so businesses are found on Google and cited inside AI answers.
 
+## Guides and FAQ
+
+- [FAQ](https://techyantra.org/faq): Choosing an agency, cost factors, website vs app, CRM vs ERP, maintenance, SEO/AEO/GEO — straight answers.
+- [School management software guide](https://techyantra.org/guides/school-management-software-guide): Core modules, cost drivers, staff-first design, phased rollout.
+- [Website development cost factors in India](https://techyantra.org/guides/website-development-cost-factors-india): Why scope, not page count, decides price.
+- [CRM vs ERP for small business](https://techyantra.org/guides/crm-vs-erp-small-business): Which system to build first, with clinic, school and bureau examples.
+- [Full reference](https://techyantra.org/llms-full.txt): Complete services, guides and FAQs in one file for AI answer engines.
+
 ## Key pages
 
 - [Home](https://techyantra.org/): What Tech Yantra builds, process, engagement models and FAQs.

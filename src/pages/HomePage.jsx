@@ -495,6 +495,8 @@ export default function HomePage() {
           <div className="footer-col">
             <h5>Company</h5>
             <Link to="/work">Work</Link>
+            <Link to="/guides">Guides</Link>
+            <Link to="/faq">FAQ</Link>
             <a href="#pricing">Pricing</a>
             <a href="#contact">Contact</a>
           </div>
