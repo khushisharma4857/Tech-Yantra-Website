@@ -3,7 +3,11 @@ import { Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { AnimatePresence, motion, useScroll, useSpring } from "framer-motion";
 import { HelmetProvider } from "react-helmet-async";
 import HomePage from "./pages/HomePage";
-import WorkPage from "./pages/WorkPage";
+// Route-level splitting: homepage visitors should not download the
+// portfolio/service page code before first paint.
+const WorkPage = lazy(() => import("./pages/WorkPage"));
+const ServicesPage = lazy(() => import("./pages/ServicesPage"));
+const ServicePage = lazy(() => import("./pages/ServicePage"));
 import NotFoundPage from "./pages/NotFoundPage";
 import WhatsAppButton from "./components/WhatsAppButton";
 import ScrollToTop from "./components/ScrollToTop";
@@ -65,14 +69,18 @@ function App() {
 
       <div className="website-content">
         <AnimatePresence mode="wait">
+          <Suspense fallback={null}>
           <Routes location={location} key={location.pathname}>
             <Route path="/" element={<HomePage />} />
             <Route path="/work" element={<WorkPage />} />
+            <Route path="/services" element={<ServicesPage />} />
+            <Route path="/services/:slug" element={<ServicePage />} />
             {/* Contact lives as a homepage section; /contact is the URL
                 people type and share, so send it there instead of 404ing. */}
             <Route path="/contact" element={<Navigate to="/#contact" replace />} />
             <Route path="*" element={<NotFoundPage />} />
           </Routes>
+          </Suspense>
         </AnimatePresence>
 
         {/* Must live inside .website-content: that wrapper has z-index:1 and

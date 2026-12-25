@@ -1,0 +1,13 @@
+{
+  "name": "Tech Yantra",
+  "short_name": "Tech Yantra",
+  "description": "Software agency in Delhi NCR building websites, apps, AI products, ERP and CRM systems.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#E30613",
+  "icons": [
+    { "src": "/favicon.png", "sizes": "64x64", "type": "image/png" },
+    { "src": "/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" }
+  ]
+}

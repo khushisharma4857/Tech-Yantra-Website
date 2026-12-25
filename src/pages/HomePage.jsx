@@ -7,6 +7,7 @@ import SEO from '../components/SEO';
 import BubbleMenu from '../components/Bubblemenu';
 import ContactForm from '../components/ContactForm';
 import { projects } from '../data/projects';
+import { HOME_FAQS, SERVICES as SERVICE_PAGES } from '../data/services';
 import useReveal from '../hooks/useReveal';
 import { Coverflow } from '../components/CrazyFX';
 import { useMagnetic, useScrollVelocity } from '../hooks/useCrazy';
@@ -18,12 +19,12 @@ const Yantra3D = lazy(() => import('../components/Yantra3D'));
 gsap.registerPlugin(ScrollTrigger);
 
 const SERVICES = [
-  { num: '01', title: 'Web Platforms', desc: 'Marketing sites to full SaaS applications — React, Next.js, MERN, built for speed and SEO from day one.', icon: <><rect x="3" y="4" width="18" height="14" rx="2" /><path d="M3 9h18M8 21h8" /></> },
-  { num: '02', title: 'Mobile Apps', desc: 'Cross-platform apps that share a codebase with your web product, so features ship once, not twice.', icon: <><rect x="7" y="2" width="10" height="20" rx="2" /><path d="M11 18h2" /></> },
-  { num: '03', title: 'AI Products', desc: 'LLM-powered tools — email automation, resume analysis, chat assistants — built on Gemini and Claude APIs.', icon: <><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 3" /></> },
-  { num: '04', title: 'ERP Systems', desc: 'Custom operational software — school management, inventory, workflow tools tailored to how your team actually works.', icon: <><rect x="3" y="3" width="7" height="7" /><rect x="14" y="3" width="7" height="7" /><rect x="3" y="14" width="7" height="7" /><rect x="14" y="14" width="7" height="7" /></> },
-  { num: '05', title: 'CRM & CLM', desc: 'Client and contract lifecycle tools that keep sales, delivery, and renewals in one system of record.', icon: <path d="M17 20a5 5 0 00-10 0M12 12a4 4 0 100-8 4 4 0 000 8z" /> },
-  { num: '06', title: 'SEO & GEO', desc: 'Technical SEO and generative-engine optimization so your business surfaces in both search and AI answers.', icon: <><path d="M3 12l4-8 4 8 4-8 4 8" /><path d="M3 18h18" /></> }
+  { num: '01', slug: 'website-development', title: 'Web Platforms', desc: 'Marketing sites to full SaaS applications — React, Next.js, MERN, built for speed and SEO from day one.', icon: <><rect x="3" y="4" width="18" height="14" rx="2" /><path d="M3 9h18M8 21h8" /></> },
+  { num: '02', slug: 'mobile-app-development', title: 'Mobile Apps', desc: 'Cross-platform apps that share a codebase with your web product, so features ship once, not twice.', icon: <><rect x="7" y="2" width="10" height="20" rx="2" /><path d="M11 18h2" /></> },
+  { num: '03', slug: 'ai-product-development', title: 'AI Products', desc: 'LLM-powered tools — email automation, resume analysis, chat assistants — built on Gemini and Claude APIs.', icon: <><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 3" /></> },
+  { num: '04', slug: 'erp-software-development', title: 'ERP Systems', desc: 'Custom operational software — school management, inventory, workflow tools tailored to how your team actually works.', icon: <><rect x="3" y="3" width="7" height="7" /><rect x="14" y="3" width="7" height="7" /><rect x="3" y="14" width="7" height="7" /><rect x="14" y="14" width="7" height="7" /></> },
+  { num: '05', slug: 'crm-software-development', title: 'CRM & CLM', desc: 'Client and contract lifecycle tools that keep sales, delivery, and renewals in one system of record.', icon: <path d="M17 20a5 5 0 00-10 0M12 12a4 4 0 100-8 4 4 0 000 8z" /> },
+  { num: '06', slug: 'seo-geo-services', title: 'SEO & GEO', desc: 'Technical SEO and generative-engine optimization so your business surfaces in both search and AI answers.', icon: <><path d="M3 12l4-8 4 8 4-8 4 8" /><path d="M3 18h18" /></> }
 ];
 
 const WHY_POINTS = [
@@ -64,13 +65,7 @@ const PROCESS = [
   { step: '04', title: 'Ship & support', desc: 'Deployment, auth and monitoring handled. Projects include 30 days of post-launch support; retainers keep building month to month.' }
 ];
 
-const FAQS = [
-  { q: 'Who will actually build my product?', a: 'Our in-house team. Tech Yantra is founder-led: Khushi scopes your project and leads the experienced team that designs, builds and ships it. There are no account managers or subcontracted layers in between.' },
-  { q: 'What do you build?', a: 'Web platforms, mobile apps, AI products, ERP systems, CRM/CLM tools, and technical SEO/GEO. Recent work includes an AI email assistant, a QA platform, and school and clinic management systems.' },
-  { q: 'How is a project priced?', a: 'Projects are fixed-scope and quoted after a scoping conversation, so the price is known before work starts. Ongoing work runs on a monthly retainer, and consulting is hourly with no minimum commitment.' },
-  { q: 'Where are you based?', a: 'Noida, India, working remote-first across time zones. Most communication happens over WhatsApp and email, and you can expect a reply within one business day.' },
-  { q: 'Can you add AI to an existing product?', a: 'Yes. AI features — automation, generation, analysis — are built on Gemini and Claude APIs and can be added to an existing web or mobile product, not only new builds.' }
-];
+const FAQS = HOME_FAQS;
 
 // Manifesto copy split into words for the scroll-scrubbed highlight. The
 // wording is unchanged from the previous paragraph; accents preserved.
@@ -243,16 +238,16 @@ export default function HomePage() {
       exit={{ opacity: 0, y: -20 }}
       transition={{ duration: 0.5, ease: 'easeOut' }}
     >
-      <SEO />
+      <SEO faqs={FAQS} />
       <div className="bg-grid" aria-hidden="true" />
       <BubbleMenu />
 
       <main id="main-content">
         <section className="hero">
           <div className="hero-left">
-            <div className="eyebrow">Full-stack software studio · Noida, IN</div>
+            <div className="eyebrow">Software agency · Noida, Delhi NCR</div>
             <h1>Instruments for<br /><span className="grad">precision-built</span> business.</h1>
-            <p>Tech Yantra designs and ships production software — web platforms, AI products, ERP and CRM systems — engineered end-to-end by an experienced in-house team, not a relay of freelancers.</p>
+            <p>Tech Yantra designs and ships production software — web platforms, AI products, ERP and CRM systems — engineered end-to-end by an experienced in-house team in Delhi NCR, not a relay of freelancers.</p>
             <div className="stack-pills">
               <span>Web Apps</span><span>AI / LLM Products</span><span>ERP</span><span>CRM</span><span>Automation</span>
             </div>
@@ -305,6 +300,7 @@ export default function HomePage() {
                 <svg className="service-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true">{service.icon}</svg>
                 <h3>{service.title}</h3>
                 <p>{service.desc}</p>
+                <Link className="home-service-link" to={`/services/${service.slug}`}>{service.title} details →</Link>
               </div>
             ))}
           </div>
@@ -467,7 +463,7 @@ export default function HomePage() {
                 </div>
                 <div className="info-row">
                   <span className="label">Location</span>
-                  <span className="val">Noida, India<small>Remote-first, works across time zones</small></span>
+                  <span className="val">Noida, Delhi NCR, India<small>Remote-first, works across time zones</small></span>
                 </div>
                 <div className="info-row">
                   <span className="label">Response</span>
@@ -485,11 +481,13 @@ export default function HomePage() {
         <div className="footer-top">
           <div className="footer-brand">
             <h3>TECH YANTRA</h3>
-            <p>A full-stack software studio building web, AI, ERP, and CRM products end-to-end from Noida, India.</p>
+            <p>A full-stack software studio building web, AI, ERP, and CRM products end-to-end from Noida, Delhi NCR, India.</p>
           </div>
           <div className="footer-col">
             <h5>Services</h5>
-            <a href="#services">Services</a>
+            {SERVICE_PAGES.map(s => (
+              <Link key={s.slug} to={`/services/${s.slug}`}>{s.name}</Link>
+            ))}
             <a href="#process">How we work</a>
             <a href="#founder">Our team</a>
             <a href="#faq">Questions</a>
@@ -504,6 +502,7 @@ export default function HomePage() {
             <h5>Contact</h5>
             <a href="mailto:info@techyantra.org">info@techyantra.org</a>
             <a href="https://wa.me/918607492753" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+            <a href="https://www.instagram.com/techyantra1/" target="_blank" rel="noopener noreferrer">Instagram @techyantra1</a>
           </div>
         </div>
         <div className="footer-giant" aria-hidden="true" data-reveal="up">
