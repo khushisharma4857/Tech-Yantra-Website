@@ -54,7 +54,7 @@ export default function SEO({
         areaServed: 'IN',
         availableLanguage: ['en', 'hi'],
       },
-      sameAs: [SITE.instagram],
+      sameAs: [SITE.instagram, SITE.linkedin],
       makesOffer: SERVICES.map(s => ({
         '@type': 'Offer',
         itemOffered: { '@type': 'Service', name: s.name, url: `${SITE.url}/services/${s.slug}` },
