@@ -23,7 +23,7 @@ function graph({ title, description, url, service = null, faqs = null, breadcrum
       address: { '@type': 'PostalAddress', addressLocality: SITE.locality, addressRegion: SITE.region, addressCountry: SITE.country },
       areaServed: [{ '@type': 'Place', name: 'Delhi NCR' }, { '@type': 'Country', name: 'India' }],
       contactPoint: { '@type': 'ContactPoint', telephone: SITE.phone, email: SITE.email, contactType: 'sales', areaServed: 'IN', availableLanguage: ['en', 'hi'] },
-      sameAs: [SITE.instagram],
+      sameAs: [SITE.instagram, SITE.linkedin],
       makesOffer: SERVICES.map(s => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: s.name, url: `${SITE.url}/services/${s.slug}` } })),
     },
     { '@type': 'Person', '@id': `${SITE.url}/#khushi-sharma`, name: 'Khushi Sharma', jobTitle: 'Founder/Partner', worksFor: { '@id': orgId }, url: `${SITE.url}/#founder`, knowsAbout: ['Software agency leadership','ERP and school software','CRM systems','AI products','SEO, AEO and GEO'] },
