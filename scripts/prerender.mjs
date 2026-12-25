@@ -7,10 +7,11 @@
 // normal app; crawlers see a complete, honest page.
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { SERVICES, HOME_FAQS, SITE } from '../src/data/services.js';
+import { ALL_FAQS, FAQ_GROUPS, GUIDES, START_STEPS } from '../src/data/guides.js';
 
 const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-function graph({ title, description, url, service = null, faqs = null, breadcrumbs = null }) {
+function graph({ title, description, url, service = null, faqs = null, breadcrumbs = null, article = null, howTo = null }) {
   const orgId = `${SITE.url}/#organization`;
   const nodes = [
     {
@@ -18,15 +19,16 @@ function graph({ title, description, url, service = null, faqs = null, breadcrum
       url: `${SITE.url}/`, logo: `${SITE.url}/favicon.png`, image: `${SITE.url}/og-image.png`,
       email: SITE.email, telephone: SITE.phone,
       description: 'Founder-led software agency with an experienced in-house team building websites, mobile apps, AI products, ERP and CRM systems end-to-end.',
-      founder: { '@type': 'Person', name: 'Khushi Sharma', jobTitle: 'Founder/Partner' },
+      founder: { '@id': `${SITE.url}/#khushi-sharma` }, employee: { '@id': `${SITE.url}/#khushi-sharma` }, knowsAbout: ['Website development','Mobile app development','AI product development','ERP software','School management software','CRM software','Technical SEO','AEO','GEO'],
       address: { '@type': 'PostalAddress', addressLocality: SITE.locality, addressRegion: SITE.region, addressCountry: SITE.country },
       areaServed: [{ '@type': 'Place', name: 'Delhi NCR' }, { '@type': 'Country', name: 'India' }],
       contactPoint: { '@type': 'ContactPoint', telephone: SITE.phone, email: SITE.email, contactType: 'sales', areaServed: 'IN', availableLanguage: ['en', 'hi'] },
       sameAs: [SITE.instagram],
       makesOffer: SERVICES.map(s => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: s.name, url: `${SITE.url}/services/${s.slug}` } })),
     },
+    { '@type': 'Person', '@id': `${SITE.url}/#khushi-sharma`, name: 'Khushi Sharma', jobTitle: 'Founder/Partner', worksFor: { '@id': orgId }, url: `${SITE.url}/#founder`, knowsAbout: ['Software agency leadership','ERP and school software','CRM systems','AI products','SEO, AEO and GEO'] },
     { '@type': 'WebSite', '@id': `${SITE.url}/#website`, url: `${SITE.url}/`, name: SITE.name, publisher: { '@id': orgId }, inLanguage: 'en-IN' },
-    { '@type': 'WebPage', '@id': `${url}#webpage`, url, name: title, description, isPartOf: { '@id': `${SITE.url}/#website` }, about: { '@id': orgId }, inLanguage: 'en-IN' },
+    { '@type': 'WebPage', '@id': `${url}#webpage`, url, name: title, description, isPartOf: { '@id': `${SITE.url}/#website` }, about: { '@id': orgId }, inLanguage: 'en-IN', speakable: { '@type': 'SpeakableSpecification', cssSelector: ['h1', '.speakable'] }, ...(article ? { datePublished: article.published, dateModified: article.updated } : {}) },
   ];
   if (service) nodes.push({
     '@type': 'Service', '@id': `${url}#service`, name: service.name, serviceType: service.name,
@@ -41,10 +43,28 @@ function graph({ title, description, url, service = null, faqs = null, breadcrum
     '@type': 'BreadcrumbList',
     itemListElement: breadcrumbs.map((b, i) => ({ '@type': 'ListItem', position: i + 1, name: b.name, item: b.url })),
   });
+  if (article) nodes.push({
+    '@type': 'Article', '@id': `${url}#article`, headline: article.headline, description, url,
+    datePublished: article.published, dateModified: article.updated,
+    author: { '@id': orgId }, publisher: { '@id': orgId }, image: `${SITE.url}/og-image.png`,
+    inLanguage: 'en-IN', mainEntityOfPage: { '@id': `${url}#webpage` },
+  });
+  if (howTo) nodes.push({
+    '@type': 'HowTo', '@id': `${url}#howto`, name: howTo.name,
+    step: howTo.steps.map((st, i) => ({ '@type': 'HowToStep', position: i + 1, name: st.name, text: st.text })),
+  });
   return { '@context': 'https://schema.org', '@graph': nodes };
 }
 
 const faqHtml = faqs => `<h2>Common questions</h2>` + faqs.map(f => `<h3>${esc(f.q)}</h3><p>${esc(f.a)}</p>`).join('');
+const stepsHtml = howTo => `<h2>${esc(howTo.name)}</h2><ol>${howTo.steps.map(st => `<li><h3>${esc(st.name)}</h3><p>${esc(st.text)}</p></li>`).join('')}</ol>`;
+const guideBody = g => `<h1>${esc(g.h1)}</h1><p class="speakable">${esc(g.intro)}</p>` +
+  g.sections.map(sec => `<h2>${esc(sec.h)}</h2>` + sec.paras.map(t => `<p>${esc(t)}</p>`).join('') +
+    (sec.bullets ? `<ul>${sec.bullets.map(b => `<li>${esc(b)}</li>`).join('')}</ul>` : '') +
+    (sec.table ? `<table><thead><tr>${sec.table.head.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${sec.table.rows.map(r => `<tr><th>${esc(r[0])}</th><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join('')}</tbody></table>` : '')
+  ).join('') +
+  (g.steps ? stepsHtml(g.steps) : '') + faqHtml(g.faqs) +
+  `<p>Related: ${g.relatedServices.map(slug => { const sv = SERVICES.find(x => x.slug === slug); return `<a href="/services/${slug}">${esc(sv.name)}</a>`; }).join(' · ')} · <a href="/faq">All FAQs</a> · <a href="/guides">All guides</a></p>`;
 const contactHtml = `<p>Contact Tech Yantra: <a href="mailto:${SITE.email}">${SITE.email}</a> · WhatsApp ${SITE.phoneDisplay} · Noida, Delhi NCR, India.</p>`;
 
 const routes = [
@@ -92,6 +112,35 @@ ${faqHtml(HOME_FAQS)}${contactHtml}`,
 <h2>What is included</h2><ul>${s.includes.map(i => `<li>${esc(i)}</li>`).join('')}</ul>
 <p>${esc(s.proof)}</p>${faqHtml(s.faqs)}${contactHtml}`,
   })),
+  {
+    path: '/faq', title: 'Software Development FAQ: Cost, Timelines, CRM vs ERP | Tech Yantra',
+    description: 'Straight answers from Tech Yantra, Delhi NCR: how to choose a software agency, what website, app and school ERP builds cost, website vs app, CRM vs ERP, maintenance, SEO/AEO/GEO.',
+    faqs: ALL_FAQS, howTo: { name: 'How to start a project with Tech Yantra', steps: START_STEPS },
+    breadcrumbs: [{ name: 'Home', url: `${SITE.url}/` }, { name: 'FAQ', url: `${SITE.url}/faq` }],
+    body: `<h1>Questions people ask before building software.</h1>
+<p class="speakable">Tech Yantra is a founder-led software agency in Noida, Delhi NCR, with an experienced in-house team building websites, mobile apps, AI products, ERP and CRM systems. Straight answers on choosing an agency, cost, timelines, website vs app, CRM vs ERP, maintenance and getting found on Google and inside AI answers.</p>` +
+      FAQ_GROUPS.map(g => `<h2>${esc(g.heading)}</h2>` + g.faqs.map(f => `<h3>${esc(f.q)}</h3><p>${esc(f.a)}</p>`).join('')).join('') +
+      stepsHtml({ name: 'How to start a project with Tech Yantra', steps: START_STEPS }) + contactHtml,
+  },
+  {
+    path: '/guides', title: 'Guides: School Software, Website Cost, CRM vs ERP | Tech Yantra',
+    description: 'Practical guides from Tech Yantra, Delhi NCR — choosing school management software, what decides website development cost in India, and CRM vs ERP for small business.',
+    breadcrumbs: [{ name: 'Home', url: `${SITE.url}/` }, { name: 'Guides', url: `${SITE.url}/guides` }],
+    body: `<h1>Guides for people buying software.</h1>
+<p class="speakable">Written from shipped work by Tech Yantra's experienced in-house team in Delhi NCR.</p>
+<ul>${GUIDES.map(g => `<li><a href="/guides/${g.slug}">${esc(g.h1)}</a> — ${esc(g.description)}</li>`).join('')}</ul>${contactHtml}`,
+  },
+  ...GUIDES.map(g => ({
+    path: `/guides/${g.slug}`, title: g.title, description: g.description, faqs: g.faqs,
+    howTo: g.steps || null,
+    article: { headline: g.h1, published: g.updated, updated: g.updated },
+    breadcrumbs: [
+      { name: 'Home', url: `${SITE.url}/` },
+      { name: 'Guides', url: `${SITE.url}/guides` },
+      { name: g.h1, url: `${SITE.url}/guides/${g.slug}` },
+    ],
+    body: guideBody(g) + contactHtml,
+  })),
 ];
 
 const shell = readFileSync('dist/index.html', 'utf8');
@@ -107,6 +156,7 @@ for (const route of routes) {
     .replace(/(<meta name="twitter:title" content=")[^"]*(")/, `$1${esc(route.title)}$2`)
     .replace(/(<meta name="twitter:description" content=")[^"]*(")/, `$1${esc(route.description)}$2`);
   const ld = `<script type="application/ld+json">${JSON.stringify(graph({ ...route, url }))}</script>`;
+  if (route.article) html = html.replace('<meta property="og:type" content="website" />', '<meta property="og:type" content="article" />');
   html = html.replace('</head>', `${ld}</head>`);
   html = html.replace('<div id="root"></div>', `<div id="root"><main>${route.body}</main></div>`);
   const dir = route.path === '/' ? 'dist' : `dist${route.path}`;

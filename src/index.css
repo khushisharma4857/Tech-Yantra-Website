@@ -929,3 +929,16 @@ html.reveal-armed .footer-giant.in { transform: none; }
   .service-page { padding: 120px 24px 24px; }
   .service-includes { grid-template-columns: 1fr; }
 }
+
+/* --- AEO/GEO guides + FAQ hub --- */
+.guide-steps { list-style: none; counter-reset: gstep; max-width: 860px; }
+.guide-steps li { counter-increment: gstep; border-top: 1px solid var(--border); padding: 22px 0 6px 64px; position: relative; }
+.guide-steps li::before { content: counter(gstep, decimal-leading-zero); position: absolute; left: 0; top: 22px; font-family: var(--mono); font-size: 13px; color: var(--primary); }
+.guide-steps h3 { font-family: var(--display); font-size: 20px; font-weight: 600; margin-bottom: 8px; }
+.guide-table-wrap { overflow-x: auto; margin: 8px 0 28px; }
+.guide-table { width: 100%; border-collapse: collapse; font-size: 15px; min-width: 560px; }
+.guide-table th, .guide-table td { text-align: left; padding: 14px 16px; border-bottom: 1px solid var(--border); vertical-align: top; line-height: 1.6; }
+.guide-table thead th { font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: .1em; color: var(--primary); border-bottom: 2px solid var(--text); }
+.guide-table tbody th { font-family: var(--display); font-weight: 600; color: var(--text); }
+.guide-table td { color: var(--text-dim); }
+@media (max-width: 600px) { .guide-steps li { padding-left: 48px; } }

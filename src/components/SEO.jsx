@@ -17,6 +17,8 @@ export default function SEO({
   service = null,
   breadcrumbs = null,
   noindex = false,
+  article = null,
+  howTo = null,
 }) {
   const orgId = `${SITE.url}/#organization`;
   const graph = [
@@ -31,7 +33,9 @@ export default function SEO({
       telephone: SITE.phone,
       description:
         'Founder-led software agency with an experienced in-house team building websites, mobile apps, AI products, ERP and CRM systems end-to-end.',
-      founder: { '@type': 'Person', name: 'Khushi Sharma', jobTitle: 'Founder/Partner' },
+      founder: { '@id': `${SITE.url}/#khushi-sharma` },
+      employee: { '@id': `${SITE.url}/#khushi-sharma` },
+      knowsAbout: ['Website development','Mobile app development','AI product development','ERP software','School management software','CRM software','Technical SEO','AEO','GEO'],
       address: {
         '@type': 'PostalAddress',
         addressLocality: SITE.locality,
@@ -57,6 +61,15 @@ export default function SEO({
       })),
     },
     {
+      '@type': 'Person',
+      '@id': `${SITE.url}/#khushi-sharma`,
+      name: 'Khushi Sharma',
+      jobTitle: 'Founder/Partner',
+      worksFor: { '@id': orgId },
+      url: `${SITE.url}/#founder`,
+      knowsAbout: ['Software agency leadership','ERP and school software','CRM systems','AI products','SEO, AEO and GEO'],
+    },
+    {
       '@type': 'WebSite',
       '@id': `${SITE.url}/#website`,
       url: `${SITE.url}/`,
@@ -73,6 +86,8 @@ export default function SEO({
       isPartOf: { '@id': `${SITE.url}/#website` },
       about: { '@id': orgId },
       inLanguage: 'en-IN',
+      speakable: { '@type': 'SpeakableSpecification', cssSelector: ['h1', '.speakable'] },
+      ...(article ? { datePublished: article.published, dateModified: article.updated } : {}),
     },
   ];
 
@@ -112,6 +127,34 @@ export default function SEO({
         position: i + 1,
         name: b.name,
         item: b.url,
+      })),
+    });
+  }
+
+  if (article) {
+    graph.push({
+      '@type': 'Article',
+      '@id': `${url}#article`,
+      headline: article.headline,
+      description,
+      url,
+      datePublished: article.published,
+      dateModified: article.updated,
+      author: { '@id': orgId },
+      publisher: { '@id': orgId },
+      image: `${SITE.url}/og-image.png`,
+      inLanguage: 'en-IN',
+      mainEntityOfPage: { '@id': `${url}#webpage` },
+    });
+  }
+
+  if (howTo) {
+    graph.push({
+      '@type': 'HowTo',
+      '@id': `${url}#howto`,
+      name: howTo.name,
+      step: howTo.steps.map((st, i) => ({
+        '@type': 'HowToStep', position: i + 1, name: st.name, text: st.text,
       })),
     });
   }

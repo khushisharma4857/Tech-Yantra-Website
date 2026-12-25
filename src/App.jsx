@@ -8,6 +8,9 @@ import HomePage from "./pages/HomePage";
 const WorkPage = lazy(() => import("./pages/WorkPage"));
 const ServicesPage = lazy(() => import("./pages/ServicesPage"));
 const ServicePage = lazy(() => import("./pages/ServicePage"));
+const FaqPage = lazy(() => import("./pages/ContentPages").then(m => ({ default: m.FaqPage })));
+const GuidesPage = lazy(() => import("./pages/ContentPages").then(m => ({ default: m.GuidesPage })));
+const GuidePage = lazy(() => import("./pages/ContentPages").then(m => ({ default: m.GuidePage })));
 import NotFoundPage from "./pages/NotFoundPage";
 import WhatsAppButton from "./components/WhatsAppButton";
 import ScrollToTop from "./components/ScrollToTop";
@@ -75,6 +78,9 @@ function App() {
             <Route path="/work" element={<WorkPage />} />
             <Route path="/services" element={<ServicesPage />} />
             <Route path="/services/:slug" element={<ServicePage />} />
+            <Route path="/faq" element={<FaqPage />} />
+            <Route path="/guides" element={<GuidesPage />} />
+            <Route path="/guides/:slug" element={<GuidePage />} />
             {/* Contact lives as a homepage section; /contact is the URL
                 people type and share, so send it there instead of 404ing. */}
             <Route path="/contact" element={<Navigate to="/#contact" replace />} />

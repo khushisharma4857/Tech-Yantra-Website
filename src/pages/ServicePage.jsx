@@ -4,6 +4,7 @@ import { motion } from 'framer-motion';
 import SEO from '../components/SEO';
 import BubbleMenu from '../components/Bubblemenu';
 import { SERVICES, SITE } from '../data/services';
+import { GUIDES } from '../data/guides';
 import useReveal from '../hooks/useReveal';
 
 function ServiceFaq({ faqs }) {
@@ -72,7 +73,7 @@ export default function ServicePage() {
         <header className="service-hero">
           <span className="tag">{service.num} · {service.name} · Delhi NCR</span>
           <h1>{service.h1}</h1>
-          <p className="service-intro">{service.intro}</p>
+          <p className="service-intro speakable">{service.intro}</p>
           <div className="hero-actions">
             <Link to="/#contact" className="btn-primary"><span>Start a project →</span></Link>
             <a className="btn-secondary" href={`https://wa.me/918607492753?text=${encodeURIComponent(`Hi Tech Yantra, I want to discuss ${service.name}.`)}`} target="_blank" rel="noopener noreferrer">
@@ -88,6 +89,9 @@ export default function ServicePage() {
           </ul>
           <p className="service-proof">{service.proof}</p>
           <p>
+            {GUIDES.filter(g => g.relatedServices.includes(service.slug)).map(g => (
+              <span key={g.slug}>Read the guide: <Link to={`/guides/${g.slug}`}>{g.h1}</Link>. </span>
+            ))}
             See the shipped systems behind this on our <Link to="/work">recent work page</Link>,
             or read <Link to="/#process">how an engagement runs</Link> — scope, build, test, ship.
           </p>
@@ -120,7 +124,7 @@ export default function ServicePage() {
       <footer className="work-footer">
         <p>
           © {new Date().getFullYear()} Tech Yantra · Noida, Delhi NCR ·{' '}
-          <Link to="/">Home</Link> · <Link to="/services">Services</Link> · <Link to="/work">Work</Link>
+          <Link to="/">Home</Link> · <Link to="/services">Services</Link> · <Link to="/work">Work</Link> · <Link to="/guides">Guides</Link> · <Link to="/faq">FAQ</Link>
         </p>
       </footer>
     </motion.div>
