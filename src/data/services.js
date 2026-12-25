@@ -12,7 +12,7 @@ export const SITE = {
   region: 'Delhi NCR',
   country: 'IN',
   instagram: 'https://www.instagram.com/techyantra1/',
-  linkedin: 'https://www.linkedin.com/company/techyantra',
+  linkedin: 'https://www.linkedin.com/company/tech-yantra-software-agency',
 };
 
 export const SERVICES = [

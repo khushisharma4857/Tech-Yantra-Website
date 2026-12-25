@@ -505,7 +505,7 @@ export default function HomePage() {
             <a href="mailto:info@techyantra.org">info@techyantra.org</a>
             <a href="https://wa.me/918607492753" target="_blank" rel="noopener noreferrer">WhatsApp</a>
             <a href="https://www.instagram.com/techyantra1/" target="_blank" rel="noopener noreferrer">Instagram @techyantra1</a>
-            <a href="https://www.linkedin.com/company/techyantra" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+            <a href="https://www.linkedin.com/company/tech-yantra-software-agency" target="_blank" rel="noopener noreferrer">LinkedIn</a>
           </div>
         </div>
         <div className="footer-giant" aria-hidden="true" data-reveal="up">
