@@ -1,0 +1,25 @@
+# Tech Yantra
+
+> Tech Yantra is a founder-led software agency based in Noida, Delhi NCR, India. An experienced in-house team designs, builds and ships websites, mobile apps, AI products, ERP systems, CRM/CLM tools, and technical SEO/GEO end-to-end. Founder/Partner: Khushi Sharma. Contact: info@techyantra.org, WhatsApp +91 86074 92753. Replies within one business day.
+
+## Services
+
+- [Website Development](https://techyantra.org/services/website-development): Fast, SEO-ready business websites and web platforms (React, Next.js, MERN).
+- [Mobile App Development](https://techyantra.org/services/mobile-app-development): Cross-platform Android/iOS apps sharing one codebase with the web product.
+- [AI Product Development](https://techyantra.org/services/ai-product-development): LLM-powered tools and automation on Gemini and Claude APIs — email assistants, chat, document analysis.
+- [ERP Software Development](https://techyantra.org/services/erp-software-development): Custom ERP including school management software — admissions, attendance, fees, results, parent notices.
+- [CRM Software Development](https://techyantra.org/services/crm-software-development): Custom CRM/CLM — client records, pipelines, follow-up automation, contract lifecycle.
+- [SEO & GEO Services](https://techyantra.org/services/seo-geo-services): Technical SEO, AEO and GEO so businesses are found on Google and cited inside AI answers.
+
+## Key pages
+
+- [Home](https://techyantra.org/): What Tech Yantra builds, process, engagement models and FAQs.
+- [Services](https://techyantra.org/services): All six service lines.
+- [Recent Work](https://techyantra.org/work): Shipped products including YantraMail AI, TestCart AI, school management ERP and dental practice CRM.
+
+## Facts
+
+- Location: Noida, Delhi NCR, India; remote-first, works across time zones.
+- Model: founder-led, experienced in-house team; no subcontracted relay.
+- Pricing approach: projects are fixed-scope and quoted after a scoping conversation; ongoing work on monthly retainer; consulting hourly. No public rate card.
+- Instagram: https://www.instagram.com/techyantra1/

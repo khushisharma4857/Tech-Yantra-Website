@@ -15,6 +15,7 @@ export default function NotFoundPage() {
         title="404 — Page Not Found | Tech Yantra"
         description="The page you are looking for does not exist."
         url="https://techyantra.org/404"
+        noindex
       />
 
       <div className="bg-grid" aria-hidden="true" />
@@ -38,7 +39,7 @@ export default function NotFoundPage() {
         <nav className="notfound-links" aria-label="Popular pages">
           <span className="notfound-links-label">Popular pages</span>
           <ul>
-            <li><Link to="/#services">Services</Link></li>
+            <li><Link to="/services">Services</Link></li>
             <li><Link to="/#pricing">Pricing</Link></li>
             <li><Link to="/work">Portfolio</Link></li>
             <li><Link to="/#contact">Contact</Link></li>

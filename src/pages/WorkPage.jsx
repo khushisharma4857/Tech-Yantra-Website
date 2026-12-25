@@ -18,12 +18,13 @@ export default function WorkPage() {
       transition={{ duration: 0.5, ease: 'easeOut' }}
     >
       <SEO
-        title="Portfolio & Recent Work | Tech Yantra"
-        description="Explore our recent projects including AI-powered SaaS platforms, custom ERPs, and automated CRMs built by Tech Yantra."
-        keywords="portfolio, projects, SaaS, ERP, CRM, Tech Yantra work"
+        title="Recent Work & Portfolio | Tech Yantra, Delhi NCR"
+        description="Shipped work by Tech Yantra: YantraMail AI, TestCart AI, school management ERP, dental CRM and custom business software built end-to-end in Delhi NCR."
         url="https://techyantra.org/work"
-        schemaType="CollectionPage"
-        isCollection={true}
+        breadcrumbs={[
+          { name: 'Home', url: 'https://techyantra.org/' },
+          { name: 'Work', url: 'https://techyantra.org/work' },
+        ]}
       />
 
       <div className="bg-grid" />
@@ -33,8 +34,10 @@ export default function WorkPage() {
         <span className="tag">Portfolio</span>
         <h1>Products shipped,<br />not mockups.</h1>
         <p>
-          Each build below was scoped, engineered, and deployed end-to-end in-house —
-          with the stack and system design behind it laid out in full.
+          Each build below was scoped, engineered, and deployed end-to-end in-house by our
+          Delhi NCR team — AI products, ERP, CRM and web platforms, with the stack behind
+          each one laid out in full. Explore our <Link to="/services">services</Link> to see
+          what we can build for you.
         </p>
       </header>
 
