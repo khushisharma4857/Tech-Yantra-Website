@@ -4,6 +4,17 @@
   "outputDirectory": "dist",
   "redirects": [
     {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.techyantra.org"
+        }
+      ],
+      "destination": "https://techyantra.org/",
+      "permanent": true
+    },
+    {
       "source": "/:path*",
       "has": [
         {
