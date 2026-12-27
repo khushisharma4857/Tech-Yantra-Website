@@ -5,7 +5,7 @@
 export const SITE = {
   name: 'Tech Yantra',
   url: 'https://techyantra.org',
-  email: 'info@techyantra.org',
+  email: 'techyantraa@gmail.com',
   phone: '+91-86074-92753',
   phoneDisplay: '+91 86074 92753',
   locality: 'Noida',
@@ -169,5 +169,5 @@ export const HOME_FAQS = [
   { q: 'Where are you based?', a: 'Noida, in Delhi NCR, India, working remote-first across time zones. Most communication happens over WhatsApp and email, and you can expect a reply within one business day.' },
   { q: 'Can you add AI to an existing product?', a: 'Yes. AI features — automation, generation, analysis — are built on Gemini and Claude APIs and can be added to an existing web or mobile product, not only new builds.' },
   { q: 'Do you build software for schools?', a: 'Yes. Our school management ERP covers admissions, attendance, fees and academic records in one dashboard, with notices and reminders reaching parents over WhatsApp.' },
-  { q: 'How do I start a project with Tech Yantra?', a: 'Message us on WhatsApp at +91 86074 92753 or email info@techyantra.org with what you are building. You will hear back within one business day with next steps and a rough scope.' },
+  { q: 'How do I start a project with Tech Yantra?', a: 'Message us on WhatsApp at +91 86074 92753 or email techyantraa@gmail.com with what you are building. You will hear back within one business day with next steps and a rough scope.' },
 ];

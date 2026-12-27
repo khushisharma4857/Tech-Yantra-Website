@@ -6,7 +6,7 @@
 export const START_STEPS = [
   {
     name: 'Send what you are building',
-    text: 'Message Tech Yantra on WhatsApp at +91 86074 92753 or email info@techyantra.org with the problem you want solved — a website, app, ERP, CRM or AI tool. A rough description is enough to start.',
+    text: 'Message Tech Yantra on WhatsApp at +91 86074 92753 or email techyantraa@gmail.com with the problem you want solved — a website, app, ERP, CRM or AI tool. A rough description is enough to start.',
   },
   {
     name: 'Scoping conversation',

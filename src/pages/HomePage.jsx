@@ -453,7 +453,7 @@ export default function HomePage() {
               <div className="contact-info" data-reveal="up" style={{ '--d': '.25s' }}>
                 <div className="info-row">
                   <span className="label">Email</span>
-                  <span className="val"><a href="mailto:info@techyantra.org">info@techyantra.org</a></span>
+                  <span className="val"><a href="mailto:techyantraa@gmail.com">techyantraa@gmail.com</a></span>
                 </div>
                 <div className="info-row">
                   <span className="label">WhatsApp</span>
@@ -502,7 +502,7 @@ export default function HomePage() {
           </div>
           <div className="footer-col">
             <h5>Contact</h5>
-            <a href="mailto:info@techyantra.org">info@techyantra.org</a>
+            <a href="mailto:techyantraa@gmail.com">techyantraa@gmail.com</a>
             <a href="https://wa.me/918607492753" target="_blank" rel="noopener noreferrer">WhatsApp</a>
             <a href="https://www.instagram.com/techyantra1/" target="_blank" rel="noopener noreferrer">Instagram @techyantra1</a>
             <a href="https://www.linkedin.com/company/tech-yantra-software-agency" target="_blank" rel="noopener noreferrer">LinkedIn</a>

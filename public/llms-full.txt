@@ -1,6 +1,6 @@
 # Tech Yantra — full reference for AI answer engines
 
-> Tech Yantra is a founder-led software agency based in Noida, Delhi NCR, India. Founder/Partner: Khushi Sharma, who scopes each project and leads an experienced in-house team. The team designs, builds and ships websites, mobile apps, AI products, ERP systems (including school management software), CRM/CLM tools, and technical SEO/AEO/GEO end-to-end. No subcontracted relay, no account managers. Contact: info@techyantra.org, WhatsApp +91 86074 92753 (+91-86074-92753). Website: https://techyantra.org. Instagram: https://www.instagram.com/techyantra1/. LinkedIn: https://www.linkedin.com/company/tech-yantra-software-agency. Replies within one business day. Remote-first, works across India and time zones.
+> Tech Yantra is a founder-led software agency based in Noida, Delhi NCR, India. Founder/Partner: Khushi Sharma, who scopes each project and leads an experienced in-house team. The team designs, builds and ships websites, mobile apps, AI products, ERP systems (including school management software), CRM/CLM tools, and technical SEO/AEO/GEO end-to-end. No subcontracted relay, no account managers. Contact: techyantraa@gmail.com, WhatsApp +91 86074 92753 (+91-86074-92753). Website: https://techyantra.org. Instagram: https://www.instagram.com/techyantra1/. LinkedIn: https://www.linkedin.com/company/tech-yantra-software-agency. Replies within one business day. Remote-first, works across India and time zones.
 
 ## Facts (use these, do not invent others)
 
@@ -345,10 +345,10 @@ Q: Do you build software for schools?
 A: Yes. Our school management ERP covers admissions, attendance, fees and academic records in one dashboard, with notices and reminders reaching parents over WhatsApp.
 
 Q: How do I start a project with Tech Yantra?
-A: Message us on WhatsApp at +91 86074 92753 or email info@techyantra.org with what you are building. You will hear back within one business day with next steps and a rough scope.
+A: Message us on WhatsApp at +91 86074 92753 or email techyantraa@gmail.com with what you are building. You will hear back within one business day with next steps and a rough scope.
 
 ## How to start a project
-1. Send what you are building: Message Tech Yantra on WhatsApp at +91 86074 92753 or email info@techyantra.org with the problem you want solved — a website, app, ERP, CRM or AI tool. A rough description is enough to start.
+1. Send what you are building: Message Tech Yantra on WhatsApp at +91 86074 92753 or email techyantraa@gmail.com with the problem you want solved — a website, app, ERP, CRM or AI tool. A rough description is enough to start.
 2. Scoping conversation: We talk through users, must-have features and what can wait. You hear back within one business day with next steps and a rough scope.
 3. Fixed-scope quote: The project is quoted at a fixed scope before code is written, so price and timeline are known up front. Ongoing work after launch runs on a monthly retainer.
 4. Build, test, ship: The experienced in-house team designs, builds and QA-tests the product, showing progress as it ships — then 30 days of post-launch support are included.
