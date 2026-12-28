@@ -165,6 +165,18 @@ for (const route of routes) {
   console.log('prerendered', route.path);
 }
 
+// Branded 404: Vercel serves dist/404.html with a real 404 status for
+// unknown URLs (no catch-all rewrite), so crawlers never see a soft-404.
+{
+  let html = shell
+    .replace(/<title>.*?<\/title>/, '<title>404 — Page Not Found | Tech Yantra</title>')
+    .replace(/(<meta\s+name="description"\s+content=")[^"]*(")/, '$1The page you are looking for does not exist.$2')
+    .replace('<meta name="robots" content="index, follow, max-image-preview:large" />', '<meta name="robots" content="noindex" />');
+  html = html.replace('<div id="root"></div>', `<div id="root"><main><p>404</p><h1>Signal lost</h1><p>We couldn't find the page you're looking for. It may have been moved or deleted.</p><p><a href="/">Return to home</a> · <a href="/services">Services</a> · <a href="/work">Recent work</a></p>${contactHtml}</main></div>`);
+  writeFileSync('dist/404.html', html);
+  console.log('prerendered /404');
+}
+
 // Brand images are stored as base64 text (assets-b64/) so they survive
 // text-only pushes; decode the real binaries into dist here.
 for (const name of ['favicon.png', 'apple-touch-icon.png', 'og-image.png', 'favicon.ico']) {
